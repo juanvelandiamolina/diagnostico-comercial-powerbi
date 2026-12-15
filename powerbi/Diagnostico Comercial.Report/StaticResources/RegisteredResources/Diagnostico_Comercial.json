@@ -1,0 +1,44 @@
+{
+  "name": "Diagnostico Comercial",
+  "dataColors": [
+    "#C62828",
+    "#1C1C1C",
+    "#D6E4EE",
+    "#7A7A7A",
+    "#8E1C1C",
+    "#4A4A4A",
+    "#6F93AE",
+    "#BDBDBD"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1C1C1C",
+  "tableAccent": "#C62828",
+  "good": "#1E7B3C",
+  "bad": "#C62828",
+  "neutral": "#F2A900",
+  "maximum": "#C62828",
+  "center": "#D6E4EE",
+  "minimum": "#E8EFF5",
+  "textClasses": {
+    "callout": {
+      "fontSize": 24,
+      "fontFace": "Segoe UI",
+      "color": "#1C1C1C"
+    },
+    "title": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1C1C1C"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1C1C1C"
+    },
+    "label": {
+      "fontSize": 9,
+      "fontFace": "Segoe UI",
+      "color": "#4A4A4A"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+relationship c8b87c75-2caa-5704-8f6e-65515c607d81
+	fromColumn: Ventas.Fecha
+	toColumn: Calendario.Fecha
+
+relationship d52996d8-5d53-5d26-bcbc-c8781c5fe0f2
+	fromColumn: Ventas.Territorio
+	toColumn: Territorios.Territorio
+
+relationship 0259a2ff-363a-5cbf-902c-483386d58253
+	fromColumn: Ventas.'Pais Socio'
+	toColumn: Paises.Codigo
+
+relationship 1c1e88f9-5c99-523c-a894-3b80599ba26e
+	fromColumn: Ventas.Producto
+	toColumn: Productos.Producto
+
+relationship 21f30145-4d08-5d80-848f-cf432614cd0a
+	fromColumn: Ventas.'Rango Peso'
+	toColumn: 'Rangos Peso'.'Rango Peso'
+

@@ -1,0 +1,28 @@
+model Model
+	culture: es-CO
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-CO
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["RutaExcel","Libro","FechaCorte","Ventas","Calendario","Territorios","Paises","Productos","Rangos Peso","Periodos"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Ventas
+ref table Calendario
+ref table Territorios
+ref table Paises
+ref table Productos
+ref table 'Rangos Peso'
+ref table Periodos
+ref table Nav_Paginas
+ref table 'Componentes Puente'
+ref table 'Supuestos Plan'
+ref table Medidas
+
+ref cultureInfo es-CO
+

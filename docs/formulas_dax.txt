@@ -1,0 +1,170 @@
+﻿DIAGNÓSTICO COMERCIAL - LAS FÓRMULAS DAX, EN CORTO
+=====================================
+
+Cómo leerlo: el nombre de la medida, la fórmula en corto y PARA QUÉ sirve.
+Todas viven en la tabla "Medidas" del modelo, ordenadas por carpetas (01 a 11).
+
+
+---------------------------------------------------------
+01 BASE: lo que se suma
+---------------------------------------------------------
+
+Ingresos         = SUM( Ventas[Ingresos] )
+Envios           = SUM( Ventas[Envios] )
+Kilos            = SUM( Ventas[Kilos] )
+  -> Los tres totales. Todo lo demás sale de aquí.
+
+Dias Habiles     = CALCULATE( SUM( Calendario[Dias Habiles] ), KEEPFILTERS( Calendario[Tiene Datos] = TRUE() ) )
+  -> Días hábiles de Colombia, solo de los meses que tienen datos.
+
+Ingresos por Dia = DIVIDE( [Ingresos], [Dias Habiles] )
+Envios por Dia   = DIVIDE( [Envios], [Dias Habiles] )
+  -> Quitan el efecto calendario: un mes tiene 18 días hábiles y otro 23.
+
+Ingreso por Envio = DIVIDE( [Ingresos], [Envios] )     -> lo que factura cada envío ("precio medio")
+Kg por Envio      = DIVIDE( [Kilos], [Envios] )        -> cuánto pesa cada envío
+Ingreso por Kg    = DIVIDE( [Ingresos], [Kilos] )      -> lo que factura cada kilo
+
+Notas Credito    = CALCULATE( SUM( Ventas[Ingresos] ), KEEPFILTERS( Ventas[Ingresos] < 0 ) )
+  -> Solo los ingresos negativos (devoluciones, ajustes).
+
+
+---------------------------------------------------------
+02 PERIODO: qué se compara con qué
+---------------------------------------------------------
+
+La tabla "Periodos" tiene 3 filas, una por opción del segmentador:
+  1. Ene–abr 2025 vs ene–abr 2024 (por defecto)
+  2. Últimos 12 meses vs los 12 anteriores
+  3. Año 2024 vs 2023
+Cada fila guarda dónde empieza y acaba el periodo ACTUAL y el BASE, como "índice de mes"
+(año x 12 + mes - 1). Así un rango de meses es un simple "entre X e Y".
+
+_Periodo  = COALESCE( SELECTEDVALUE( Periodos[Orden] ), 1 )
+  -> Lee qué eligió el usuario en el segmentador; si no eligió nada, usa la opción 1.
+
+_Ini Act, _Fin Act, _Ini Base, _Fin Base
+  -> Los límites de la fila elegida.
+
+_Indice Corte = último mes con datos (abr-2025). De ahí salen los periodos y la proyección.
+
+
+---------------------------------------------------------
+03 COMPARACIÓN: actual contra base
+---------------------------------------------------------
+
+Ingresos Act  = CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Mes Indice entre _Ini Act y _Fin Act )
+Ingresos Base = lo mismo con _Ini Base y _Fin Base
+  -> REMOVEFILTERS quita el filtro de fecha que traiga el gráfico y pone el del periodo elegido.
+     Igual para Envios, Kilos, Dias y Notas Credito (Act y Base).
+     Y los ratios: Ingreso por Envio Act = DIVIDE( [Ingresos Act], [Envios Act] ), etc.
+
+Var Ingresos  = ( Act - Base ) / ABS( Base )      (vacío si no hay base)
+  -> El crecimiento en %. Hay una por cada cosa: Var Envios, Var Kilos, Var Ingreso por Envio...
+Var Ingresos Dia = lo mismo, pero con los valores por día hábil.  <- la que se usa en el análisis
+
+Delta Ingresos = [Ingresos Act] - [Ingresos Base]   -> el crecimiento en euros
+
+Part Ingresos Act = DIVIDE( [Ingresos Act], CALCULATE( [Ingresos Act], ALLSELECTED() ) )
+  -> Peso de cada fila sobre el total visible (ej.: EE. UU. = 28 %).
+
+Rank Pais = RANKX( ALLSELECTED( Paises[Pais] ), [Ingresos Act], , DESC )
+Part Ingresos Top 10 = participación, solo si el país está en el top 10.
+
+Color Var Ingresos = IF( [Var Ingresos] < 0, rojo, verde )  -> formato condicional de los gráficos
+
+
+---------------------------------------------------------
+04 PUENTE PRECIO-VOLUMEN-MEZCLA (la cascada)
+---------------------------------------------------------
+(Explicado en el README, sección «Volumen, mezcla y precio»)
+
+Puente Volumen = ( Envíos Act - Envíos Base ) x Ingreso por envío de la Base
+  -> Lo que se gana solo por hacer más envíos, cobrando lo de antes.
+
+Puente Mezcla  = SUMX( segmentos, Envíos Act x Ingreso por envío Base del segmento )
+                 - Envíos Act totales x Ingreso por envío Base promedio
+  -> Segmento = producto x rango de peso (3 x 6 = 18). Se arma con ADDCOLUMNS( CROSSJOIN(...) ).
+     Mide el efecto de enviar otro "tipo" de envío (más livianos, menos pesados).
+
+Puente Precio  = ( Ingresos Act - Ingresos Base ) - Volumen - Mezcla
+  -> Lo que queda: cobrar más por el mismo tipo de envío.
+
+Puente Valor   = SWITCH( componente, 1, Volumen, 2, Mezcla, 3, Precio )
+  -> Alimenta el gráfico de cascada (una barra por componente, el total al final).
+
+Part Precio Crecimiento = DIVIDE( [Puente Precio], Delta Ingresos )  -> "el precio es el 96 %"
+
+
+---------------------------------------------------------
+05 BASE DE RUTAS (lo más parecido a clientes)
+---------------------------------------------------------
+Ruta = territorio + país socio + producto (columna Ventas[Clave Ruta]).
+
+Rutas Activas Act / Base = cuántas rutas tuvieron al menos 1 envío en el periodo
+  -> ADDCOLUMNS sobre VALUES( Clave Ruta ) con los envíos de cada una, FILTER( > 0 ), COUNTROWS.
+Rutas Perdidas = tenían envíos en la base y ninguno ahora.        (495)
+Rutas Nuevas   = tienen envíos ahora y ninguno en la base.         (487)
+Ingresos Rutas Perdidas / Nuevas = lo que facturaban o facturan esas rutas (SUMX).
+
+
+---------------------------------------------------------
+06 PROYECCIÓN Y PLAN (mayo a octubre 2025)
+---------------------------------------------------------
+
+_Factor Ingresos = ( ingresos por día hábil ene–abr 2025 ) / ( ingresos por día hábil ene–abr 2024 )
+  -> El ritmo al que vamos creciendo este año.
+
+Ingresos Proyectados (cada mes futuro) =
+     ingresos por día hábil del MISMO mes del año pasado x _Factor Ingresos x días hábiles del mes
+  -> "Si todo sigue igual": respeta la estacionalidad (mes del año pasado), el ritmo actual (factor)
+     y el calendario (días hábiles). En abr-2025 muestra el real, para que la línea empalme.
+
+Ingresos Proyectados 6M = SUMX de los 6 meses siguientes al corte.
+Ingresos AA 6M          = esos mismos 6 meses, pero del año anterior (para el % de crecimiento).
+Meta Pct Ingresos / Envios = se leen de la tabla "Supuestos Plan" (2 % y 3 %, editables).
+Meta Ingresos 6M = Proyectado 6M x ( 1 + Meta Pct )
+  -> Igual para envíos (_Factor Envios, Envios Proyectados...).
+
+Ingresos Serie Real = el real de los últimos 16 meses, solo para dibujar la línea continua.
+
+
+---------------------------------------------------------
+07 ÍNDICES (el gráfico de las dos líneas que se separan)
+---------------------------------------------------------
+
+Indice Ingresos Dia MM3 = ( ingresos por día hábil, media móvil de 3 meses )
+                          / ( ingresos por día hábil promedio de 2023 ) x 100
+Indice Envios Dia MM3   = lo mismo con envíos.
+  -> 2023 = 100. La media de 3 meses suaviza los picos. Ingresos llegan a ~133, envíos ~98:
+     esa distancia entre las líneas es precio.
+
+
+---------------------------------------------------------
+08 a 11 TEXTOS Y HTML (presentación, no cálculo)
+---------------------------------------------------------
+
+T ...    Títulos dinámicos: arman la frase con FORMAT( medida ) y cambian solos con los filtros.
+Sub ...  Subtítulos del banner de cada página.
+... HTML Medidas que devuelven HTML para el visual "HTML Content" (menú, banner, tarjetas,
+         hallazgos, semáforos, portada, cierre). Usan las medidas de arriba; no calculan nada nuevo.
+
+
+---------------------------------------------------------
+LAS FUNCIONES, EN UNA LÍNEA
+---------------------------------------------------------
+
+CALCULATE        calcula una medida cambiando los filtros.
+REMOVEFILTERS    quita un filtro (aquí, el de fecha) antes de poner otro.
+KEEPFILTERS      añade una condición sin borrar los filtros que ya hay.
+DIVIDE           divide sin error si el divisor es 0 o vacío.
+SELECTEDVALUE    el valor elegido en un segmentador (o vacío si hay varios).
+COALESCE         el primer valor que no esté vacío (un "por defecto").
+ALLSELECTED      el total de lo que se ve en pantalla, respetando los filtros del usuario.
+RANKX            pone posición en un ranking.
+ISINSCOPE        ¿estoy en una fila de este nivel (ej.: país) o en el total?
+ADDCOLUMNS       a una tabla le añade columnas calculadas (ej.: envíos por segmento).
+CROSSJOIN        todas las combinaciones de dos listas (producto x rango de peso).
+SUMX / FILTER    recorre una tabla fila a fila: suma o filtra.
+SWITCH           un "si es 1 haz esto, si es 2 aquello".
+FORMAT           convierte un número en texto con formato (para títulos).

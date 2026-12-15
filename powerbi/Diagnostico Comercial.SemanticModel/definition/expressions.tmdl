@@ -1,0 +1,31 @@
+/// Ruta del Excel del caso. Si se mueve el archivo, cambiar solo esto (Transformar datos > Parámetros).
+expression RutaExcel = "C:\GitHub\diagnostico-comercial-powerbi\datos\ventas_mensajeria.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0ae00f70-1235-593d-9e58-7e7c81073032
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+/// Libro abierto una sola vez; todas las consultas leen de aquí.
+expression Libro =
+		let
+		    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true)
+		in
+		    Origen
+	lineageTag: b0815492-9f93-59db-9f56-fcb37e53ae55
+
+	annotation PBI_ResultType = Table
+
+/// Último mes con datos en el archivo.
+expression FechaCorte =
+		let
+		    // Último mes con datos: la fecha más alta de la cabecera de la hoja Revenue.
+		    Cabecera = Record.FieldValues(Libro{[Item = "Revenue", Kind = "Sheet"]}[Data]{0}),
+		    Fechas = List.Transform(List.Select(Cabecera, each _ is datetime or _ is date), each Date.From(_)),
+		    Corte = List.Max(Fechas)
+		in
+		    Corte
+	lineageTag: 42f15f93-af28-5094-bd83-fea06d0b7ec1
+
+	annotation PBI_ResultType = Date
+

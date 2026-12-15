@@ -1,0 +1,36 @@
+/// Categorías del gráfico de cascada del puente precio-volumen-mezcla.
+table 'Componentes Puente'
+	lineageTag: 2f33c204-d887-5e3c-b1fa-7573a2fd2ace
+
+	column Orden
+		formatString: 0
+		lineageTag: 9ef11b74-e78b-587f-94f3-358ea3db7acf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Componente
+		lineageTag: 63559f51-2080-509f-bf17-f1acf8d53a30
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Componente]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Componentes Puente' = calculated
+		mode: import
+		source = ```
+				DATATABLE(
+				    "Orden", INTEGER, "Componente", STRING,
+				    {
+				        { 1, "Volumen" },
+				        { 2, "Mezcla" },
+				        { 3, "Precio y otros" }
+				    }
+				)
+				
+				```
+

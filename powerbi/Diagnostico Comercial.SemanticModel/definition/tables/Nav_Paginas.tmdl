@@ -1,0 +1,92 @@
+/// Páginas del informe. El rail y el banner son UNA medida; cada página filtra esta tabla por su Codigo.
+table Nav_Paginas
+	lineageTag: b1d3223b-6c93-5c51-8259-d5690bc7d210
+
+	column Orden
+		formatString: 0
+		lineageTag: 149b6faa-afbe-5503-859e-4d5c60c92ec2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Codigo
+		lineageTag: f585d500-c037-527d-a87a-fea888a1cb33
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Codigo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre Corto'
+		lineageTag: c6206598-f948-55f0-a93b-6c99f7c08cc7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Nombre Corto]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre
+		lineageTag: cbfe16f8-f6b5-5693-a203-ad1a42f85410
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Nombre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subtitulo
+		lineageTag: 6c6918a6-f3ab-5cdf-bd9c-a5aae21a1a18
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Subtitulo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		lineageTag: 77af8e76-f2f0-5c67-a9db-ca03f77ab076
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Con Filtros'
+		formatString: 0
+		lineageTag: 479ffea9-c80b-5a5c-b469-288f58e79877
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Con Filtros]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Icono
+		lineageTag: e24bd41f-e6a6-5986-b76b-c00bdd9c28f4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Icono]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Nav_Paginas = calculated
+		mode: import
+		source = ```
+				DATATABLE(
+				    "Orden", INTEGER, "Codigo", STRING, "Nombre Corto", STRING, "Nombre", STRING,
+				    "Subtitulo", STRING, "Grupo", STRING, "Con Filtros", INTEGER, "Icono", STRING,
+				    {
+				    { 1, "POR", "Portada", "Portada", "", "Principal", 0, "<path d='M5 12l-2 0l9 -9l9 9l-2 0'/><path d='M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7'/>" },
+				    { 2, "RES", "Resumen", "Resumen ejecutivo", "", "Principal", 1, "<path d='M4 4h6v8h-6z'/><path d='M4 16h6v4h-6z'/><path d='M14 12h6v8h-6z'/><path d='M14 4h6v4h-6z'/>" },
+				    { 3, "EVO", "Evolución", "Evolución y estacionalidad", "", "Principal", 1, "<path d='M3 17l6 -6l4 4l8 -8'/><path d='M14 7l7 0l0 7'/>" },
+				    { 4, "MOT", "Motores", "Motores del crecimiento", "", "Principal", 1, "<path d='M3 13h4v8h-4z'/><path d='M10 9h4v12h-4z'/><path d='M17 4h4v17h-4z'/>" },
+				    { 5, "RIE", "Riesgos", "Riesgos y alertas", "", "Principal", 1, "<path d='M12 9v4'/><path d='M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z'/><path d='M12 16h.01'/>" },
+				    { 6, "PLA", "Plan 6 meses", "Plan a seis meses", "", "Principal", 1, "<circle cx='12' cy='12' r='1'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='9'/>" },
+				    { 7, "CIE", "Cierre", "Cierre: decisiones y premisas", "Tres decisiones, las premisas que las sostienen y lo que pediría para afinar", "Principal", 0, "<path d='M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z'/><path d='M5 21v-7'/>" },
+				    { 8, "TER", "Territorios", "Detalle por canal y territorio", "Ingresos, envíos, rendimiento y rutas de cada territorio comercial", "Anexos", 1, "<circle cx='9' cy='7' r='4'/><path d='M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2'/><path d='M16 3.13a4 4 0 0 1 0 7.75'/><path d='M21 21v-2a4 4 0 0 0 -3 -3.85'/>" },
+				    { 9, "PAI", "Países", "Detalle por país socio", "Ingresos y envíos por país y subregión (exportación e importación)", "Anexos", 1, "<circle cx='12' cy='12' r='9'/><path d='M3.6 9h16.8'/><path d='M3.6 15h16.8'/><path d='M11.5 3a17 17 0 0 0 0 18'/><path d='M12.5 3a17 17 0 0 1 0 18'/>" },
+				    { 10, "NOT", "Notas de datos", "Notas de datos y método", "Cómo se leyó el archivo y cómo se calcula cada cifra", "Anexos", 0, "<path d='M14 3v4a1 1 0 0 0 1 1h4'/><path d='M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z'/><path d='M9 9l1 0'/><path d='M9 13l6 0'/><path d='M9 17l6 0'/>" }
+				    }
+				)
+				
+				```
+

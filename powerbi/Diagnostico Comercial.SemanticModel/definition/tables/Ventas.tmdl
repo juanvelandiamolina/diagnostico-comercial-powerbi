@@ -1,0 +1,131 @@
+/// Hecho: una fila por territorio, ruta, producto, rango de peso y mes (solo filas con movimiento).
+table Ventas
+	lineageTag: c0a7af9f-4671-5c32-8f35-2d69424a7a46
+
+	column Territorio
+		dataType: string
+		lineageTag: a8475284-e376-51ff-9b54-c3c33898974e
+		summarizeBy: none
+		sourceColumn: Territorio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ruta
+		dataType: string
+		lineageTag: 8e2d7733-749b-546c-aaa2-bfdf0834786e
+		summarizeBy: none
+		sourceColumn: Ruta
+
+		annotation SummarizationSetBy = Automatic
+
+	column Producto
+		dataType: string
+		lineageTag: 0961a159-dc5a-5177-b826-c18f2a43e2ed
+		summarizeBy: none
+		sourceColumn: Producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Rango Peso'
+		dataType: string
+		lineageTag: 61c1b898-087b-52f1-9432-3c1eb24a27c8
+		summarizeBy: none
+		sourceColumn: Rango Peso
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 383bc85d-c47f-5434-b90a-163a34d65255
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Pais Socio'
+		dataType: string
+		lineageTag: 32895f1e-4fba-5278-947b-8fc6fc11578c
+		summarizeBy: none
+		sourceColumn: Pais Socio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Clave Ruta'
+		dataType: string
+		lineageTag: 9b47aeab-778e-5b2b-b0bf-d02d5b8b82dc
+		summarizeBy: none
+		sourceColumn: Clave Ruta
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ingresos
+		dataType: double
+		isHidden
+		formatString: € #,0
+		lineageTag: 3f82e826-8f44-5c94-8833-cc1f55f8abaa
+		summarizeBy: sum
+		sourceColumn: Ingresos
+
+		annotation SummarizationSetBy = Automatic
+
+	column Kilos
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 200109b9-4378-5443-8e60-b2145f3421f4
+		summarizeBy: sum
+		sourceColumn: Kilos
+
+		annotation SummarizationSetBy = Automatic
+
+	column Envios
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 96a2e66a-88e2-5b55-8751-ecf77c43f018
+		summarizeBy: sum
+		sourceColumn: Envios
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ventas = m
+		mode: import
+		source =
+				let
+				    // Las tres hojas tienen la misma clave (territorio, ruta, producto, rango de peso) y un mes por columna.
+				    // Se despivotan, se apilan con el nombre de la métrica y se vuelven a pivotar: una fila por clave y mes.
+				    LeerHoja = (hoja as text, metrica as text) as table =>
+				        let
+				            Datos = Libro{[Item = hoja, Kind = "Sheet"]}[Data],
+				            Cabecera = Datos{0},
+				            Claves = {"Column1", "Column2", "Column3", "Column4"},
+				            Filas = Table.SelectRows(Table.Skip(Datos, 1), each [Column1] <> null and Text.Trim(Text.From([Column1])) <> ""),
+				            Limpias = Table.TransformColumns(Filas, List.Transform(Claves, (c) => {c, each Text.Trim(Text.From(_)), type text})),
+				            Despivotada = Table.UnpivotOtherColumns(Limpias, Claves, "Columna", "Valor"),
+				            ConFecha = Table.AddColumn(Despivotada, "Fecha", each Date.From(Record.Field(Cabecera, [Columna])), type date),
+				            ConMetrica = Table.AddColumn(ConFecha, "Metrica", each metrica, type text)
+				        in
+				            Table.SelectColumns(ConMetrica, Claves & {"Fecha", "Metrica", "Valor"}),
+				    Union = Table.Combine({LeerHoja("Revenue", "Ingresos"), LeerHoja("Kilos", "Kilos"), LeerHoja("Shipments", "Envios")}),
+				    ValorNumero = Table.TransformColumnTypes(Union, {{"Valor", type number}}),
+				    Pivotada = Table.Pivot(ValorNumero, {"Ingresos", "Kilos", "Envios"}, "Metrica", "Valor", List.Sum),
+				    SinNulos = Table.ReplaceValue(Pivotada, null, 0, Replacer.ReplaceValue, {"Ingresos", "Kilos", "Envios"}),
+				    // 73 % de las celdas son cero: se quitan las filas sin movimiento en ninguna métrica.
+				    ConMovimiento = Table.SelectRows(SinNulos, each [Ingresos] <> 0 or [Kilos] <> 0 or [Envios] <> 0),
+				    Renombrada = Table.RenameColumns(ConMovimiento, {{"Column1", "Territorio"}, {"Column2", "Ruta"}, {"Column3", "Producto"}, {"Column4", "Rango Peso"}}),
+				    ConPais = Table.AddColumn(Renombrada, "Pais Socio", each let p = Text.Split([Ruta], "-") in if p{0} = "CO" then p{1} else p{0}, type text),
+				    ConClave = Table.AddColumn(ConPais, "Clave Ruta", each [Territorio] & "|" & [Pais Socio] & "|" & [Producto], type text),
+				    Tipada = Table.TransformColumnTypes(ConClave, {
+				        {"Territorio", type text}, {"Ruta", type text}, {"Producto", type text}, {"Rango Peso", type text},
+				        {"Fecha", type date}, {"Pais Socio", type text}, {"Clave Ruta", type text},
+				        {"Ingresos", type number}, {"Kilos", type number}, {"Envios", type number}})
+				in
+				    Tipada
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

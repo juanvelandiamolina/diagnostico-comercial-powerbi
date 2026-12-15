@@ -1,0 +1,265 @@
+/// País socio de la ruta, con subregión y región.
+table Paises
+	lineageTag: 4f165b7f-801d-59e8-9547-4c933f36583d
+
+	column Codigo
+		dataType: string
+		lineageTag: 36f012d7-f8ee-53b7-ac15-a94f3df47650
+		summarizeBy: none
+		sourceColumn: Codigo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pais
+		dataType: string
+		lineageTag: a6d90c66-dedd-5222-bfd5-c4093d087c20
+		summarizeBy: none
+		sourceColumn: Pais
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subregion
+		dataType: string
+		lineageTag: 7fcb4d54-c461-5257-a389-68c170e6e328
+		summarizeBy: none
+		sourceColumn: Subregion
+		sortByColumn: 'Orden Subregion'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 7e2afb5f-51a6-59f3-8ff1-3766e3f4625b
+		summarizeBy: none
+		sourceColumn: Region
+		sortByColumn: 'Orden Region'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden Subregion'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3f8d4356-0913-50a7-b31c-b6b11024f0b1
+		summarizeBy: none
+		sourceColumn: Orden Subregion
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden Region'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3488728f-6408-5328-af11-cea94757b332
+		summarizeBy: none
+		sourceColumn: Orden Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Paises = m
+		mode: import
+		source =
+				let
+				    // País socio = el que no es Colombia en la ruta (CO-US -> US; US-CO -> US). Nombre y región en español.
+				    Mapa = #table(
+				        type table [Codigo = text, Pais = text, Subregion = text, Region = text, #"Orden Subregion" = Int64.Type, #"Orden Region" = Int64.Type],
+				        {
+				            {"AD", "Andorra", "Europa", "Europa", 5, 2},
+				            {"AE", "Emiratos Árabes Unidos", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"AG", "Antigua y Barbuda", "Caribe", "Américas", 3, 1},
+				            {"AI", "Anguila", "Caribe", "Américas", 3, 1},
+				            {"AL", "Albania", "Europa", "Europa", 5, 2},
+				            {"AM", "Armenia", "Europa", "Europa", 5, 2},
+				            {"AO", "Angola", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"AR", "Argentina", "Sudamérica", "Américas", 4, 1},
+				            {"AT", "Austria", "Europa", "Europa", 5, 2},
+				            {"AU", "Australia", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"AW", "Aruba", "Caribe", "Américas", 3, 1},
+				            {"AZ", "Azerbaiyán", "Europa", "Europa", 5, 2},
+				            {"BA", "Bosnia y Herzegovina", "Europa", "Europa", 5, 2},
+				            {"BB", "Barbados", "Caribe", "Américas", 3, 1},
+				            {"BD", "Bangladés", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"BE", "Bélgica", "Europa", "Europa", 5, 2},
+				            {"BG", "Bulgaria", "Europa", "Europa", 5, 2},
+				            {"BH", "Baréin", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"BJ", "Benín", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"BM", "Bermudas", "Caribe", "Américas", 3, 1},
+				            {"BN", "Brunéi", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"BO", "Bolivia", "Sudamérica", "Américas", 4, 1},
+				            {"BR", "Brasil", "Sudamérica", "Américas", 4, 1},
+				            {"BS", "Bahamas", "Caribe", "Américas", 3, 1},
+				            {"BW", "Botsuana", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"BY", "Bielorrusia", "Europa", "Europa", 5, 2},
+				            {"BZ", "Belice", "México y Centroamérica", "Américas", 2, 1},
+				            {"CA", "Canadá", "Norteamérica", "Américas", 1, 1},
+				            {"CD", "RD del Congo", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"CG", "Congo", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"CH", "Suiza", "Europa", "Europa", 5, 2},
+				            {"CI", "Costa de Marfil", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"CL", "Chile", "Sudamérica", "Américas", 4, 1},
+				            {"CM", "Camerún", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"CN", "China", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"CR", "Costa Rica", "México y Centroamérica", "Américas", 2, 1},
+				            {"CU", "Cuba", "Caribe", "Américas", 3, 1},
+				            {"CV", "Cabo Verde", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"CY", "Chipre", "Europa", "Europa", 5, 2},
+				            {"CZ", "Chequia", "Europa", "Europa", 5, 2},
+				            {"DE", "Alemania", "Europa", "Europa", 5, 2},
+				            {"DK", "Dinamarca", "Europa", "Europa", 5, 2},
+				            {"DM", "Dominica", "Caribe", "Américas", 3, 1},
+				            {"DO", "República Dominicana", "Caribe", "Américas", 3, 1},
+				            {"DZ", "Argelia", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"EC", "Ecuador", "Sudamérica", "Américas", 4, 1},
+				            {"EE", "Estonia", "Europa", "Europa", 5, 2},
+				            {"EG", "Egipto", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"ES", "España", "Europa", "Europa", 5, 2},
+				            {"ET", "Etiopía", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"FI", "Finlandia", "Europa", "Europa", 5, 2},
+				            {"FK", "Islas Malvinas", "Sudamérica", "Américas", 4, 1},
+				            {"FR", "Francia", "Europa", "Europa", 5, 2},
+				            {"GA", "Gabón", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"GB", "Reino Unido", "Europa", "Europa", 5, 2},
+				            {"GD", "Granada", "Caribe", "Américas", 3, 1},
+				            {"GE", "Georgia", "Europa", "Europa", 5, 2},
+				            {"GF", "Guayana Francesa", "Sudamérica", "Américas", 4, 1},
+				            {"GG", "Guernsey", "Europa", "Europa", 5, 2},
+				            {"GH", "Ghana", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"GI", "Gibraltar", "Europa", "Europa", 5, 2},
+				            {"GN", "Guinea", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"GP", "Guadalupe", "Caribe", "Américas", 3, 1},
+				            {"GQ", "Guinea Ecuatorial", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"GR", "Grecia", "Europa", "Europa", 5, 2},
+				            {"GT", "Guatemala", "México y Centroamérica", "Américas", 2, 1},
+				            {"GU", "Guam", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"GY", "Guyana", "Sudamérica", "Américas", 4, 1},
+				            {"HK", "Hong Kong", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"HN", "Honduras", "México y Centroamérica", "Américas", 2, 1},
+				            {"HR", "Croacia", "Europa", "Europa", 5, 2},
+				            {"HT", "Haití", "Caribe", "Américas", 3, 1},
+				            {"HU", "Hungría", "Europa", "Europa", 5, 2},
+				            {"IC", "Islas Canarias", "Europa", "Europa", 5, 2},
+				            {"ID", "Indonesia", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"IE", "Irlanda", "Europa", "Europa", 5, 2},
+				            {"IL", "Israel", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"IN", "India", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"IQ", "Irak", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"IS", "Islandia", "Europa", "Europa", 5, 2},
+				            {"IT", "Italia", "Europa", "Europa", 5, 2},
+				            {"JE", "Jersey", "Europa", "Europa", 5, 2},
+				            {"JM", "Jamaica", "Caribe", "Américas", 3, 1},
+				            {"JO", "Jordania", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"JP", "Japón", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"KE", "Kenia", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"KG", "Kirguistán", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"KH", "Camboya", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"KM", "Comoras", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"KN", "San Cristóbal y Nieves", "Caribe", "Américas", 3, 1},
+				            {"KR", "Corea del Sur", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"KV", "Kosovo", "Europa", "Europa", 5, 2},
+				            {"KW", "Kuwait", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"KY", "Islas Caimán", "Caribe", "Américas", 3, 1},
+				            {"KZ", "Kazajistán", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"LA", "Laos", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"LB", "Líbano", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"LC", "Santa Lucía", "Caribe", "Américas", 3, 1},
+				            {"LK", "Sri Lanka", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"LR", "Liberia", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"LT", "Lituania", "Europa", "Europa", 5, 2},
+				            {"LU", "Luxemburgo", "Europa", "Europa", 5, 2},
+				            {"LV", "Letonia", "Europa", "Europa", 5, 2},
+				            {"LY", "Libia", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"MA", "Marruecos", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"MD", "Moldavia", "Europa", "Europa", 5, 2},
+				            {"ME", "Montenegro", "Europa", "Europa", 5, 2},
+				            {"MK", "Macedonia del Norte", "Europa", "Europa", 5, 2},
+				            {"MN", "Mongolia", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"MO", "Macao", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"MQ", "Martinica", "Caribe", "Américas", 3, 1},
+				            {"MT", "Malta", "Europa", "Europa", 5, 2},
+				            {"MU", "Mauricio", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"MV", "Maldivas", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"MW", "Malaui", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"MX", "México", "México y Centroamérica", "Américas", 2, 1},
+				            {"MY", "Malasia", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"MZ", "Mozambique", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"NA", "Namibia", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"NC", "Nueva Caledonia", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"NE", "Níger", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"NG", "Nigeria", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"NI", "Nicaragua", "México y Centroamérica", "Américas", 2, 1},
+				            {"NL", "Países Bajos", "Europa", "Europa", 5, 2},
+				            {"NO", "Noruega", "Europa", "Europa", 5, 2},
+				            {"NZ", "Nueva Zelanda", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"OM", "Omán", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"PA", "Panamá", "México y Centroamérica", "Américas", 2, 1},
+				            {"PE", "Perú", "Sudamérica", "Américas", 4, 1},
+				            {"PF", "Polinesia Francesa", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"PG", "Papúa Nueva Guinea", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"PH", "Filipinas", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"PK", "Pakistán", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"PL", "Polonia", "Europa", "Europa", 5, 2},
+				            {"PR", "Puerto Rico", "Caribe", "Américas", 3, 1},
+				            {"PT", "Portugal", "Europa", "Europa", 5, 2},
+				            {"PY", "Paraguay", "Sudamérica", "Américas", 4, 1},
+				            {"QA", "Catar", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"RE", "Reunión", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"RO", "Rumania", "Europa", "Europa", 5, 2},
+				            {"RS", "Serbia", "Europa", "Europa", 5, 2},
+				            {"RU", "Rusia", "Europa", "Europa", 5, 2},
+				            {"RW", "Ruanda", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"SA", "Arabia Saudita", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"SD", "Sudán", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"SE", "Suecia", "Europa", "Europa", 5, 2},
+				            {"SG", "Singapur", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"SI", "Eslovenia", "Europa", "Europa", 5, 2},
+				            {"SK", "Eslovaquia", "Europa", "Europa", 5, 2},
+				            {"SL", "Sierra Leona", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"SM", "San Marino", "Europa", "Europa", 5, 2},
+				            {"SN", "Senegal", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"SR", "Surinam", "Sudamérica", "Américas", 4, 1},
+				            {"SV", "El Salvador", "México y Centroamérica", "Américas", 2, 1},
+				            {"TC", "Islas Turcas y Caicos", "Caribe", "Américas", 3, 1},
+				            {"TH", "Tailandia", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"TM", "Turkmenistán", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"TN", "Túnez", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"TR", "Turquía", "Europa", "Europa", 5, 2},
+				            {"TT", "Trinidad y Tobago", "Caribe", "Américas", 3, 1},
+				            {"TW", "Taiwán", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"TZ", "Tanzania", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"UA", "Ucrania", "Europa", "Europa", 5, 2},
+				            {"US", "Estados Unidos", "Norteamérica", "Américas", 1, 1},
+				            {"UY", "Uruguay", "Sudamérica", "Américas", 4, 1},
+				            {"UZ", "Uzbekistán", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"VC", "San Vicente y las Granadinas", "Caribe", "Américas", 3, 1},
+				            {"VE", "Venezuela", "Sudamérica", "Américas", 4, 1},
+				            {"VG", "Islas Vírgenes Británicas", "Caribe", "Américas", 3, 1},
+				            {"VI", "Islas Vírgenes (EE. UU.)", "Caribe", "Américas", 3, 1},
+				            {"VN", "Vietnam", "Asia Pacífico", "Asia Pacífico", 6, 3},
+				            {"XB", "Bonaire", "Caribe", "Américas", 3, 1},
+				            {"XC", "Curazao", "Caribe", "Américas", 3, 1},
+				            {"XM", "San Martín", "Caribe", "Américas", 3, 1},
+				            {"XN", "Nieves", "Caribe", "Américas", 3, 1},
+				            {"XY", "San Bartolomé", "Caribe", "Américas", 3, 1},
+				            {"ZA", "Sudáfrica", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"ZM", "Zambia", "Medio Oriente y África", "Medio Oriente y África", 7, 4},
+				            {"ZW", "Zimbabue", "Medio Oriente y África", "Medio Oriente y África", 7, 4}
+				        }),
+				    Datos = Libro{[Item = "Revenue", Kind = "Sheet"]}[Data],
+				    Rutas = List.Distinct(List.Select(List.Transform(List.Skip(Datos[Column2], 1), each if _ = null then null else Text.Trim(Text.From(_))), each _ <> null and _ <> "")),
+				    Socios = List.Distinct(List.Transform(Rutas, each let p = Text.Split(_, "-") in if p{0} = "CO" then p{1} else p{0})),
+				    Base = Table.TransformColumnTypes(Table.FromList(Socios, Splitter.SplitByNothing(), {"Codigo"}), {{"Codigo", type text}}),
+				    Unida = Table.NestedJoin(Base, {"Codigo"}, Mapa, {"Codigo"}, "M", JoinKind.LeftOuter),
+				    Expandida = Table.ExpandTableColumn(Unida, "M", {"Pais", "Subregion", "Region", "Orden Subregion", "Orden Region"}),
+				    Completa = Table.ReplaceValue(Table.ReplaceValue(Expandida, null, "Otros", Replacer.ReplaceValue, {"Subregion", "Region"}), null, 9, Replacer.ReplaceValue, {"Orden Subregion", "Orden Region"}),
+				    ConNombre = Table.AddColumn(Completa, "Pais Final", each if [Pais] = null then [Codigo] else [Pais], type text),
+				    Final = Table.RenameColumns(Table.RemoveColumns(ConNombre, {"Pais"}), {{"Pais Final", "Pais"}}),
+				    Tipada = Table.TransformColumnTypes(Final, {
+				        {"Codigo", type text}, {"Pais", type text}, {"Subregion", type text}, {"Region", type text},
+				        {"Orden Subregion", Int64.Type}, {"Orden Region", Int64.Type}})
+				in
+				    Tipada
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

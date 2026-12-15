@@ -1,0 +1,51 @@
+/// Metas del plan sobre la línea base (editables).
+table 'Supuestos Plan'
+	lineageTag: 389709ee-f376-5580-9b01-792fb3edc4bb
+
+	column Orden
+		formatString: 0
+		lineageTag: 363c76c4-2d69-5e73-8809-a337e9012fd1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Frente
+		lineageTag: 97ff569f-b4cd-5abc-870b-604739634ae2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Frente]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Meta Pct'
+		formatString: 0.0%
+		lineageTag: 42639ce8-be71-5848-9e36-7897e6ed225e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Meta Pct]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Supuesto
+		lineageTag: d83b09a7-4ed2-502a-a1dd-5d0a891a042f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Supuesto]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Supuestos Plan' = calculated
+		mode: import
+		source = ```
+				DATATABLE(
+				    "Orden", INTEGER, "Frente", STRING, "Meta Pct", DOUBLE, "Supuesto", STRING,
+				    {
+				        { 1, "Envíos", 0.03, "Reactivar rutas apagadas de Televentas y abrir exportación ligera a Latinoamérica" },
+				        { 2, "Ingresos", 0.02, "Volumen adicional al ingreso por envío actual, sin nuevas subidas de tarifa" }
+				    }
+				)
+				
+				```
+

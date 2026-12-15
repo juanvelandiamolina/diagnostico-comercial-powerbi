@@ -1,0 +1,85 @@
+/// Territorio comercial y canal (prefijo del código).
+table Territorios
+	lineageTag: 12ee6abd-1d63-56fd-9098-b35ec0d1c217
+
+	column Territorio
+		dataType: string
+		lineageTag: aa272fd3-35dc-5f58-b684-5fab1280adaa
+		summarizeBy: none
+		sourceColumn: Territorio
+		sortByColumn: 'Orden Territorio'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Canal
+		dataType: string
+		lineageTag: 5f464c75-cc2d-5ce7-a76c-52ba6d37440c
+		summarizeBy: none
+		sourceColumn: Canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Canal Nombre'
+		dataType: string
+		lineageTag: 1eaedf6a-055e-5082-924c-ce934c5f81cf
+		summarizeBy: none
+		sourceColumn: Canal Nombre
+		sortByColumn: 'Orden Canal'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden Canal'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7563cfac-a2cb-5160-a044-23e1c7c2840e
+		summarizeBy: none
+		sourceColumn: Orden Canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden Territorio'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dd883807-dd87-575f-b635-ceba8db4f13b
+		summarizeBy: none
+		sourceColumn: Orden Territorio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Canal Corto'
+		dataType: string
+		lineageTag: ebb0ab56-fe8b-53b3-8453-e2457323f2d7
+		summarizeBy: none
+		sourceColumn: Canal Corto
+		sortByColumn: 'Orden Canal'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Territorios = m
+		mode: import
+		source =
+				let
+				    // El canal sale del prefijo del código: MAE = cuentas clave, FIELD = campo, TELE = televentas (supuesto).
+				    Datos = Libro{[Item = "Revenue", Kind = "Sheet"]}[Data],
+				    Codigos = List.Distinct(List.Select(List.Transform(List.Skip(Datos[Column1], 1), each if _ = null then null else Text.Trim(Text.From(_))), each _ <> null and _ <> "")),
+				    Base = Table.FromList(Codigos, Splitter.SplitByNothing(), {"Territorio"}),
+				    T0 = Table.TransformColumnTypes(Base, {{"Territorio", type text}}),
+				    T1 = Table.AddColumn(T0, "Canal", each Text.Select([Territorio], {"A".."Z"}), type text),
+				    T2 = Table.AddColumn(T1, "Canal Nombre", each
+				        if [Canal] = "MAE" then "Cuentas clave (MAE)"
+				        else if [Canal] = "FIELD" then "Campo (FIELD)"
+				        else if [Canal] = "TELE" then "Televentas (TELE)"
+				        else [Canal], type text),
+				    T3 = Table.AddColumn(T2, "Orden Canal", each if [Canal] = "MAE" then 1 else if [Canal] = "FIELD" then 2 else if [Canal] = "TELE" then 3 else 9, Int64.Type),
+				    T4 = Table.AddColumn(T3, "Orden Territorio", each [Orden Canal] * 100 + (try Number.From(Text.Select([Territorio], {"0".."9"})) otherwise 0), Int64.Type),
+				    T5 = Table.AddColumn(T4, "Canal Corto", each Text.BeforeDelimiter([Canal Nombre], " ("), type text),
+				    Tipada = Table.TransformColumnTypes(T5, {{"Territorio", type text}, {"Canal", type text}, {"Canal Nombre", type text}, {"Orden Canal", Int64.Type}, {"Orden Territorio", Int64.Type}, {"Canal Corto", type text}})
+				in
+				    Tipada
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

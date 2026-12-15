@@ -1,0 +1,66 @@
+/// Imp = importación; Nondoc y Doc = exportación de paquetes y documentos.
+table Productos
+	lineageTag: 8ae13f91-054a-5dad-9355-604a6efcc659
+
+	column Producto
+		dataType: string
+		lineageTag: a70f4658-3dbe-59d2-b4a4-05e7c2b1e3c5
+		summarizeBy: none
+		sourceColumn: Producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Producto Nombre'
+		dataType: string
+		lineageTag: 59e03a86-7641-5b97-bfe5-110433db3ce2
+		summarizeBy: none
+		sourceColumn: Producto Nombre
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Producto Corto'
+		dataType: string
+		lineageTag: 71387ff7-84d2-575a-97c7-80d5bac04153
+		summarizeBy: none
+		sourceColumn: Producto Corto
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Flujo
+		dataType: string
+		lineageTag: 6172576d-8d61-5d6a-bd9f-33f429cc6d2d
+		summarizeBy: none
+		sourceColumn: Flujo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f4cded85-3332-5f73-affd-4064b3818b5f
+		summarizeBy: none
+		sourceColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Productos = m
+		mode: import
+		source =
+				let
+				    Tabla = #table(
+				        type table [Producto = text, #"Producto Nombre" = text, #"Producto Corto" = text, Flujo = text, Orden = Int64.Type],
+				        {
+				            {"Imp", "Importación", "Importación", "Importación", 1},
+				            {"Nondoc", "Exportación de paquetes", "Paquetes (exp.)", "Exportación", 2},
+				            {"Doc", "Exportación de documentos", "Documentos (exp.)", "Exportación", 3}
+				        })
+				in
+				    Tabla
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

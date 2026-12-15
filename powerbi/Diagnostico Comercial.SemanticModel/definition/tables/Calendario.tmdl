@@ -1,0 +1,137 @@
+/// Un mes por fila con los días hábiles de Colombia (hoja LEER!).
+table Calendario
+	lineageTag: 52bd0f45-77c5-5aa1-bd95-a563efdc983e
+
+	column Fecha
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 2033ed3c-0ce9-5be7-90b0-87345160bc27
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Año
+		dataType: int64
+		formatString: 0
+		lineageTag: 5978562c-42ba-5b8f-b5e3-3ca039c732d7
+		summarizeBy: none
+		sourceColumn: Año
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mes Num'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c9712de2-b5b6-55ef-9757-16b31dac5817
+		summarizeBy: none
+		sourceColumn: Mes Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: string
+		lineageTag: 27c63966-0c3c-535e-8dc1-6673369402e8
+		summarizeBy: none
+		sourceColumn: Mes
+		sortByColumn: 'Mes Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mes Año'
+		dataType: string
+		lineageTag: 972f0cf5-2a0a-50f5-ba2b-91af79b131c4
+		summarizeBy: none
+		sourceColumn: Mes Año
+		sortByColumn: 'Mes Indice'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mes Indice'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3a5cecdb-1f55-5271-a22e-1ab72fc49782
+		summarizeBy: none
+		sourceColumn: Mes Indice
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: b5316708-95c9-52af-a493-71520fae5f62
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Año Texto'
+		dataType: string
+		lineageTag: 38842dc2-4a0b-5213-b005-3f76d7e6f2f2
+		summarizeBy: none
+		sourceColumn: Año Texto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dias Habiles'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3292d3e1-fb61-514d-8d6b-b8e44959b6f1
+		summarizeBy: sum
+		sourceColumn: Dias Habiles
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tiene Datos'
+		dataType: boolean
+		lineageTag: 6b59a6ac-da0a-5b82-8aed-2b5f814261b0
+		summarizeBy: none
+		sourceColumn: Tiene Datos
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Es Proyeccion'
+		dataType: boolean
+		lineageTag: 3a6ca770-f413-598e-84f1-6b18e1191154
+		summarizeBy: none
+		sourceColumn: Es Proyeccion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendario = m
+		mode: import
+		source =
+				let
+				    // Días hábiles de Colombia por mes: tabla de la hoja LEER! (filas con el año en la primera columna).
+				    Hoja = Libro{[Item = "LEER!", Kind = "Sheet"]}[Data],
+				    FilasAnio = Table.SelectRows(Hoja, each [Column1] is number),
+				    Columnas = {"Column1"} & List.Transform({2..13}, each "Column" & Text.From(_)),
+				    Meses12 = Table.SelectColumns(FilasAnio, Columnas),
+				    Despivotada = Table.UnpivotOtherColumns(Meses12, {"Column1"}, "Columna", "Dias"),
+				    ConAnio = Table.AddColumn(Despivotada, "Año", each Int64.From([Column1]), Int64.Type),
+				    ConMes = Table.AddColumn(ConAnio, "Mes Num", each Int64.From(Text.AfterDelimiter([Columna], "Column")) - 1, Int64.Type),
+				    MesesCortos = {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"},
+				    C1 = Table.AddColumn(ConMes, "Fecha", each #date([Año], [Mes Num], 1), type date),
+				    C2 = Table.AddColumn(C1, "Dias Habiles", each Int64.From([Dias]), Int64.Type),
+				    C3 = Table.AddColumn(C2, "Mes", each MesesCortos{[Mes Num] - 1}, type text),
+				    C4 = Table.AddColumn(C3, "Mes Año", each [Mes] & " " & Text.From([Año]), type text),
+				    C5 = Table.AddColumn(C4, "Mes Indice", each [Año] * 12 + [Mes Num] - 1, Int64.Type),
+				    C6 = Table.AddColumn(C5, "Trimestre", each "T" & Text.From(Number.RoundUp([Mes Num] / 3)), type text),
+				    C7 = Table.AddColumn(C6, "Año Texto", each Text.From([Año]), type text),
+				    C8 = Table.AddColumn(C7, "Tiene Datos", each [Fecha] <= FechaCorte, type logical),
+				    C9 = Table.AddColumn(C8, "Es Proyeccion", each [Fecha] > FechaCorte and [Fecha] <= Date.AddMonths(FechaCorte, 6), type logical),
+				    Seleccion = Table.SelectColumns(C9, {"Fecha", "Año", "Mes Num", "Mes", "Mes Año", "Mes Indice", "Trimestre", "Año Texto", "Dias Habiles", "Tiene Datos", "Es Proyeccion"}),
+				    Tipada = Table.TransformColumnTypes(Seleccion, {
+				        {"Fecha", type date}, {"Año", Int64.Type}, {"Mes Num", Int64.Type}, {"Mes", type text}, {"Mes Año", type text},
+				        {"Mes Indice", Int64.Type}, {"Trimestre", type text}, {"Año Texto", type text}, {"Dias Habiles", Int64.Type},
+				        {"Tiene Datos", type logical}, {"Es Proyeccion", type logical}})
+				in
+				    Tipada
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

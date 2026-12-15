@@ -1,0 +1,87 @@
+/// Rango de peso por envío, con etiqueta y grupo (ligero, medio, pesado).
+table 'Rangos Peso'
+	lineageTag: fbd12f22-f44c-532c-94ba-8cd1fc519f3b
+
+	column 'Rango Peso'
+		dataType: string
+		lineageTag: 6c8933d0-fc77-5d42-a504-3ab465fd558e
+		summarizeBy: none
+		sourceColumn: Rango Peso
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 17177c9a-d6cb-5f19-bdb5-40f683a18f1a
+		summarizeBy: none
+		sourceColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Etiqueta
+		dataType: string
+		lineageTag: 9a4a873f-f6d8-5b47-a4a5-22b6c5fd3e56
+		summarizeBy: none
+		sourceColumn: Etiqueta
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Grupo Codigo'
+		dataType: string
+		isHidden
+		lineageTag: bab6daee-95f1-5f54-a266-9e2ae578fccf
+		summarizeBy: none
+		sourceColumn: Grupo Codigo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		dataType: string
+		lineageTag: 941b545d-1db7-5c81-ac6c-cb8301ab3f0e
+		summarizeBy: none
+		sourceColumn: Grupo
+		sortByColumn: 'Orden Grupo'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden Grupo'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6d425664-592c-5d53-a4e1-58b11bde1a0d
+		summarizeBy: none
+		sourceColumn: Orden Grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Rangos Peso' = m
+		mode: import
+		source =
+				let
+				    // Rango de peso por envío. Se lee del archivo (los textos traen dobles espacios) y se etiqueta por la letra.
+				    Datos = Libro{[Item = "Revenue", Kind = "Sheet"]}[Data],
+				    Rangos = List.Distinct(List.Select(List.Transform(List.Skip(Datos[Column4], 1), each if _ = null then null else Text.Trim(Text.From(_))), each _ <> null and _ <> "")),
+				    Base = Table.TransformColumnTypes(Table.FromList(Rangos, Splitter.SplitByNothing(), {"Rango Peso"}), {{"Rango Peso", type text}}),
+				    Etiquetas = [A = "0–2,5 kg", B = "2,5–30 kg", C = "30–70 kg", D = "70–300 kg", E = "300–1.000 kg", F = "1.000–3.000 kg"],
+				    Grupos = [A = "L", B = "L", C = "M", D = "M", E = "P", F = "P"],
+				    NombresGrupo = [L = "Ligero (≤30 kg)", M = "Medio (30–300 kg)", P = "Pesado (>300 kg)"],
+				    R1 = Table.AddColumn(Base, "Letra", each Text.Start([Rango Peso], 1), type text),
+				    R2 = Table.AddColumn(R1, "Orden", each Character.ToNumber([Letra]) - 64, Int64.Type),
+				    R3 = Table.AddColumn(R2, "Etiqueta", each Record.FieldOrDefault(Etiquetas, [Letra], [Rango Peso]), type text),
+				    R4 = Table.AddColumn(R3, "Grupo Codigo", each Record.FieldOrDefault(Grupos, [Letra], "M"), type text),
+				    R5 = Table.AddColumn(R4, "Grupo", each Record.Field(NombresGrupo, [Grupo Codigo]), type text),
+				    R6 = Table.AddColumn(R5, "Orden Grupo", each if [Grupo Codigo] = "L" then 1 else if [Grupo Codigo] = "M" then 2 else 3, Int64.Type),
+				    Tipada = Table.TransformColumnTypes(Table.RemoveColumns(R6, {"Letra"}), {
+				        {"Rango Peso", type text}, {"Orden", Int64.Type}, {"Etiqueta", type text}, {"Grupo Codigo", type text},
+				        {"Grupo", type text}, {"Orden Grupo", Int64.Type}})
+				in
+				    Tipada
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

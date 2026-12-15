@@ -1,0 +1,112 @@
+/// Comparaciones disponibles en el segmentador Periodo (índice de mes = año*12 + mes - 1).
+table Periodos
+	lineageTag: 29309270-40e9-5942-8572-ccaf96879a7d
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ceecfa1a-dd9d-591f-ba87-9744e114a99e
+		summarizeBy: none
+		sourceColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Periodo
+		dataType: string
+		lineageTag: da18ccc4-1a84-5194-b3f7-82d9d0c5a986
+		summarizeBy: none
+		sourceColumn: Periodo
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ini Act'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fcc755e8-2b3c-5f6b-9108-33dd619353d6
+		summarizeBy: none
+		sourceColumn: Ini Act
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fin Act'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fd323f53-f703-5a75-a817-5774fc29d931
+		summarizeBy: none
+		sourceColumn: Fin Act
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ini Base'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 77e8428f-9ffa-574b-8b0b-bdbaa79ea818
+		summarizeBy: none
+		sourceColumn: Ini Base
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fin Base'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f7287439-4630-517a-b79e-f6dd54009838
+		summarizeBy: none
+		sourceColumn: Fin Base
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Etiqueta Act'
+		dataType: string
+		isHidden
+		lineageTag: 80aceb2b-4873-506c-bb1f-470d8948319b
+		summarizeBy: none
+		sourceColumn: Etiqueta Act
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Etiqueta Base'
+		dataType: string
+		isHidden
+		lineageTag: 481f3b99-d000-55e5-b439-1a61156388f6
+		summarizeBy: none
+		sourceColumn: Etiqueta Base
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Periodos = m
+		mode: import
+		source =
+				let
+				    // Tres comparaciones, calculadas desde el último mes con datos (FechaCorte). Índice de mes = año * 12 + mes - 1.
+				    Meses = {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"},
+				    Anio = Date.Year(FechaCorte),
+				    Mes = Date.Month(FechaCorte),
+				    Corte = Anio * 12 + Mes - 1,
+				    Etiq = (i as number) as text => Meses{Number.Mod(i, 12)} & "-" & Text.End(Text.From(Number.IntegerDivide(i, 12)), 2),
+				    Tramo = (y as number) as text => (if Mes = 1 then Meses{0} else Meses{0} & "–" & Meses{Mes - 1}) & " " & Text.From(y),
+				    Mayus = (t as text) as text => Text.Upper(Text.Start(t, 1)) & Text.Middle(t, 1),
+				    AnioCompleto = if Mes = 12 then Anio else Anio - 1,
+				    Filas = {
+				        {1, Mayus(Tramo(Anio)) & " vs " & Tramo(Anio - 1), Anio * 12, Corte, (Anio - 1) * 12, Corte - 12, Tramo(Anio), Tramo(Anio - 1)},
+				        {2, "Últimos 12 meses (" & Etiq(Corte - 11) & " a " & Etiq(Corte) & ")", Corte - 11, Corte, Corte - 23, Corte - 12,
+				            Etiq(Corte - 11) & " a " & Etiq(Corte), Etiq(Corte - 23) & " a " & Etiq(Corte - 12)},
+				        {3, "Año " & Text.From(AnioCompleto) & " vs " & Text.From(AnioCompleto - 1), AnioCompleto * 12, AnioCompleto * 12 + 11,
+				            (AnioCompleto - 1) * 12, (AnioCompleto - 1) * 12 + 11, Text.From(AnioCompleto), Text.From(AnioCompleto - 1)}
+				    },
+				    Tabla = #table(
+				        type table [Orden = Int64.Type, Periodo = text, #"Ini Act" = Int64.Type, #"Fin Act" = Int64.Type,
+				            #"Ini Base" = Int64.Type, #"Fin Base" = Int64.Type, #"Etiqueta Act" = text, #"Etiqueta Base" = text],
+				        Filas)
+				in
+				    Tabla
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

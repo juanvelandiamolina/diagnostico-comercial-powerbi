@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Diagnostico Comercial"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dba5d51d-dae6-5d51-8af5-7590173e8e98"
+  }
+}

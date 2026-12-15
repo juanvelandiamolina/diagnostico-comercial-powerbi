@@ -1,0 +1,1469 @@
+/// Todas las medidas del informe.
+table Medidas
+	lineageTag: 0421c5c9-2c45-517a-b7d0-8575e8752824
+
+	/// Ingresos del mes en EUR (valores escalados del archivo).
+	measure Ingresos = SUM( Ventas[Ingresos] )
+		formatString: € #,0
+		displayFolder: 01 Base
+		lineageTag: 0da184f8-3161-5333-981c-948b2458483b
+
+	/// Número de envíos (escalado).
+	measure Envios = SUM( Ventas[Envios] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 044cfe99-0014-55a2-9479-7ce693ab1a8e
+
+	measure Kilos = SUM( Ventas[Kilos] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: d45cdfc5-1ab1-5fe8-9e5e-1e3fbecd48b7
+
+	/// Días hábiles de Colombia de los meses con datos (hoja LEER!).
+	measure 'Dias Habiles' = CALCULATE( SUM( Calendario[Dias Habiles] ), KEEPFILTERS( Calendario[Tiene Datos] = TRUE() ) )
+		formatString: 0
+		displayFolder: 01 Base
+		lineageTag: 0b8516a8-cd2e-54a4-a5fe-1b0325304974
+
+	measure 'Ingresos por Dia' = DIVIDE( [Ingresos], [Dias Habiles] )
+		formatString: € #,0
+		displayFolder: 01 Base
+		lineageTag: 9c57ae8f-e8f5-5d56-b883-e3274337d41f
+
+	measure 'Envios por Dia' = DIVIDE( [Envios], [Dias Habiles] )
+		formatString: #,0.0
+		displayFolder: 01 Base
+		lineageTag: 48527136-074d-5859-8cfb-99ccdef3e617
+
+	measure 'Ingreso por Envio' = DIVIDE( [Ingresos], [Envios] )
+		formatString: € #,0.0
+		displayFolder: 01 Base
+		lineageTag: 09656712-1d88-5916-b6aa-5183054a507d
+
+	measure 'Kg por Envio' = DIVIDE( [Kilos], [Envios] )
+		formatString: #,0.0
+		displayFolder: 01 Base
+		lineageTag: 738675b9-5aed-538c-ae58-f848c3a9fca3
+
+	measure 'Ingreso por Kg' = DIVIDE( [Ingresos], [Kilos] )
+		formatString: € #,0.00
+		displayFolder: 01 Base
+		lineageTag: 46ad1244-5aef-515a-86c4-ab2097c82a33
+
+	/// Suma de los valores negativos de ingresos (reversos y ajustes).
+	measure 'Notas Credito' = CALCULATE( SUM( Ventas[Ingresos] ), KEEPFILTERS( Ventas[Ingresos] < 0 ) )
+		formatString: € #,0
+		displayFolder: 01 Base
+		lineageTag: 5f726a4c-f246-5c41-a525-2da598c6d8fe
+
+	/// Periodo elegido en el segmentador; sin selección, el 1 (acumulado del año contra el mismo tramo del anterior).
+	measure _Periodo = COALESCE( SELECTEDVALUE( Periodos[Orden] ), 1 )
+		formatString: 0
+		isHidden
+		displayFolder: 02 Periodo
+		lineageTag: 01ce254f-709c-50d9-98c0-c7c6367c47eb
+
+	measure '_Ini Act' =
+			VAR _o = [_Periodo]
+			RETURN
+			    CALCULATE( MAX( Periodos[Ini Act] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = _o )
+		formatString: 0
+		isHidden
+		displayFolder: 02 Periodo
+		lineageTag: 16e0f01c-376f-56e2-9826-f17ca14d75e7
+
+	measure '_Fin Act' =
+			VAR _o = [_Periodo]
+			RETURN
+			    CALCULATE( MAX( Periodos[Fin Act] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = _o )
+		formatString: 0
+		isHidden
+		displayFolder: 02 Periodo
+		lineageTag: 58121579-73dd-50c6-a086-a492fad7e2db
+
+	measure '_Ini Base' =
+			VAR _o = [_Periodo]
+			RETURN
+			    CALCULATE( MAX( Periodos[Ini Base] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = _o )
+		formatString: 0
+		isHidden
+		displayFolder: 02 Periodo
+		lineageTag: 333b7cd8-a06e-55f0-a448-161a09044a57
+
+	measure '_Fin Base' =
+			VAR _o = [_Periodo]
+			RETURN
+			    CALCULATE( MAX( Periodos[Fin Base] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = _o )
+		formatString: 0
+		isHidden
+		displayFolder: 02 Periodo
+		lineageTag: 2a20d155-e1cb-5142-bb46-6d19b22e32f1
+
+	measure 'Etiqueta Act' =
+			VAR _o = [_Periodo]
+			RETURN
+			    CALCULATE( MAX( Periodos[Etiqueta Act] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = _o )
+		displayFolder: 02 Periodo
+		lineageTag: 4fdc22e9-8d45-5ca1-b9ec-eaf6d4731dff
+
+	measure 'Etiqueta Base' =
+			VAR _o = [_Periodo]
+			RETURN
+			    CALCULATE( MAX( Periodos[Etiqueta Base] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = _o )
+		displayFolder: 02 Periodo
+		lineageTag: 67c7a962-5b7e-59db-94f4-5f20d9f661fa
+
+	measure 'Etiqueta Periodo' =
+			VAR _o = [_Periodo]
+			RETURN
+			    CALCULATE( MAX( Periodos[Periodo] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = _o )
+		displayFolder: 02 Periodo
+		lineageTag: 72aa420a-d034-50f8-b210-bf6d8f794485
+
+	/// Último mes con datos (Año*12 + Mes - 1).
+	measure '_Indice Corte' = CALCULATE( MAX( Calendario[Mes Indice] ), REMOVEFILTERS( Calendario ), Calendario[Tiene Datos] = TRUE() )
+		formatString: 0
+		isHidden
+		displayFolder: 02 Periodo
+		lineageTag: 42fa90a5-c3f2-5610-a000-aac9a3cd23b6
+
+	measure '_Primer Indice' = CALCULATE( MIN( Calendario[Mes Indice] ), REMOVEFILTERS( Calendario ), Calendario[Tiene Datos] = TRUE() )
+		formatString: 0
+		isHidden
+		displayFolder: 02 Periodo
+		lineageTag: 9575a636-7cbb-58b6-8489-f58c69be5bf8
+
+	measure '_Primer Anio' = CALCULATE( MIN( Calendario[Año] ), REMOVEFILTERS( Calendario ), Calendario[Tiene Datos] = TRUE() )
+		formatString: 0
+		isHidden
+		displayFolder: 02 Periodo
+		lineageTag: c1d64c2c-087e-50f4-8ec8-7c37e27eca1a
+
+	measure 'Ingresos Act' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			RETURN
+			    CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 )
+		formatString: € #,0
+		displayFolder: 03 Comparacion
+		lineageTag: 762ddebd-f384-5014-a4a5-d6e1fa288fe9
+
+	measure 'Ingresos Base' =
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			RETURN
+			    CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+		formatString: € #,0
+		displayFolder: 03 Comparacion
+		lineageTag: 3654e83a-60bb-5144-aded-38d6e2b20d10
+
+	measure 'Envios Act' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			RETURN
+			    CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 )
+		formatString: #,0
+		displayFolder: 03 Comparacion
+		lineageTag: a0f49c7c-1c93-52e4-9c80-64153224ce03
+
+	measure 'Envios Base' =
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			RETURN
+			    CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+		formatString: #,0
+		displayFolder: 03 Comparacion
+		lineageTag: 453f1310-44a5-5077-9518-2c48a858bca0
+
+	measure 'Kilos Act' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			RETURN
+			    CALCULATE( [Kilos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 )
+		formatString: #,0
+		displayFolder: 03 Comparacion
+		lineageTag: e9e9e4b9-6ad6-54ba-9e05-d91499c8aeac
+
+	measure 'Kilos Base' =
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			RETURN
+			    CALCULATE( [Kilos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+		formatString: #,0
+		displayFolder: 03 Comparacion
+		lineageTag: 3f4dee50-2bda-53c5-8a25-779c9e3767ce
+
+	measure 'Notas Credito Act' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			RETURN
+			    CALCULATE( [Notas Credito], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 )
+		formatString: € #,0
+		displayFolder: 03 Comparacion
+		lineageTag: 421fb0ec-1835-5009-a09a-fc81ca3bbb78
+
+	measure 'Notas Credito Base' =
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			RETURN
+			    CALCULATE( [Notas Credito], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+		formatString: € #,0
+		displayFolder: 03 Comparacion
+		lineageTag: cce69525-ca24-55b9-a16d-f901186cc57e
+
+	measure 'Dias Act' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			RETURN
+			    CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 )
+		formatString: 0
+		displayFolder: 03 Comparacion
+		lineageTag: 1a36e406-9d89-50f8-85ea-221eca43a102
+
+	measure 'Dias Base' =
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			RETURN
+			    CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+		formatString: 0
+		displayFolder: 03 Comparacion
+		lineageTag: a1952737-f3df-5044-9a3c-b7160dc4c12a
+
+	measure 'Ingresos por Dia Act' = DIVIDE( [Ingresos Act], [Dias Act] )
+		formatString: € #,0
+		displayFolder: 03 Comparacion
+		lineageTag: b0bfe105-6210-54fa-9caf-3ba07732f9e5
+
+	measure 'Envios por Dia Act' = DIVIDE( [Envios Act], [Dias Act] )
+		formatString: #,0.0
+		displayFolder: 03 Comparacion
+		lineageTag: 1a0549e1-9f03-5543-9443-fbc914f9badf
+
+	measure 'Ingreso por Envio Act' = DIVIDE( [Ingresos Act], [Envios Act] )
+		formatString: € #,0.0
+		displayFolder: 03 Comparacion
+		lineageTag: 2d372413-54e0-5ce5-8828-4297bfaed9e6
+
+	measure 'Kg por Envio Act' = DIVIDE( [Kilos Act], [Envios Act] )
+		formatString: #,0.0
+		displayFolder: 03 Comparacion
+		lineageTag: fff0966b-5184-577f-8176-bbeeafd3c33b
+
+	measure 'Ingreso por Kg Act' = DIVIDE( [Ingresos Act], [Kilos Act] )
+		formatString: € #,0.00
+		displayFolder: 03 Comparacion
+		lineageTag: cdc8f2a3-b294-5fa7-9aa5-9f18b09144a5
+
+	measure 'Ingresos por Dia Base' = DIVIDE( [Ingresos Base], [Dias Base] )
+		formatString: € #,0
+		displayFolder: 03 Comparacion
+		lineageTag: 0129a16f-908f-534e-80fd-998264291256
+
+	measure 'Envios por Dia Base' = DIVIDE( [Envios Base], [Dias Base] )
+		formatString: #,0.0
+		displayFolder: 03 Comparacion
+		lineageTag: 141147ce-358d-5182-947e-406cc5a6f06d
+
+	measure 'Ingreso por Envio Base' = DIVIDE( [Ingresos Base], [Envios Base] )
+		formatString: € #,0.0
+		displayFolder: 03 Comparacion
+		lineageTag: b277701e-ace8-567a-8c13-430d2423b0cc
+
+	measure 'Kg por Envio Base' = DIVIDE( [Kilos Base], [Envios Base] )
+		formatString: #,0.0
+		displayFolder: 03 Comparacion
+		lineageTag: 959518de-ec2a-5a37-8f66-3235d2415fc8
+
+	measure 'Ingreso por Kg Base' = DIVIDE( [Ingresos Base], [Kilos Base] )
+		formatString: € #,0.00
+		displayFolder: 03 Comparacion
+		lineageTag: c4046039-7984-57dd-b218-96adee81c74d
+
+	measure 'Var Ingresos' =
+			VAR _vb = [Ingresos Base]
+			VAR _va = [Ingresos Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: cc61330f-dd03-5075-b56a-02792fc22b29
+
+	measure 'Var Ingresos Dia' =
+			VAR _vb = [Ingresos por Dia Base]
+			VAR _va = [Ingresos por Dia Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: 5e18320e-4c82-5f84-83b0-e76f369be0d2
+
+	measure 'Var Envios' =
+			VAR _vb = [Envios Base]
+			VAR _va = [Envios Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: f9723599-0552-5690-99c3-75d2258576b0
+
+	measure 'Var Envios Dia' =
+			VAR _vb = [Envios por Dia Base]
+			VAR _va = [Envios por Dia Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: f41292e1-f97d-577e-9576-c3fe9221552f
+
+	measure 'Var Kilos' =
+			VAR _vb = [Kilos Base]
+			VAR _va = [Kilos Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: a3af6def-5545-55fa-86c8-9b4b3ab7948f
+
+	measure 'Var Ingreso por Envio' =
+			VAR _vb = [Ingreso por Envio Base]
+			VAR _va = [Ingreso por Envio Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: 2619ae59-c701-5e08-8e21-7d22dcbb181c
+
+	measure 'Var Kg por Envio' =
+			VAR _vb = [Kg por Envio Base]
+			VAR _va = [Kg por Envio Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: e2327c7f-d674-5454-a5a6-8bc9ae4cee14
+
+	measure 'Var Ingreso por Kg' =
+			VAR _vb = [Ingreso por Kg Base]
+			VAR _va = [Ingreso por Kg Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: 71eb7583-c523-5867-be8f-2374514b2e1b
+
+	measure 'Delta Ingresos' = [Ingresos Act] - [Ingresos Base]
+		formatString: € #,0
+		displayFolder: 03 Comparacion
+		lineageTag: 87e1b611-b2ec-5f56-b3ce-e03c3ff75858
+
+	measure 'Delta Envios' = [Envios Act] - [Envios Base]
+		formatString: #,0
+		displayFolder: 03 Comparacion
+		lineageTag: b9c5bf63-d08e-5ca2-8c39-c6322d2811da
+
+	measure 'Part Ingresos Act' = DIVIDE( [Ingresos Act], CALCULATE( [Ingresos Act], ALLSELECTED() ) )
+		formatString: 0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: 9e752013-ebca-56f4-ac8b-b7ef02d51269
+
+	measure 'Part Envios Act' = DIVIDE( [Envios Act], CALCULATE( [Envios Act], ALLSELECTED() ) )
+		formatString: 0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: b4632ce5-dc51-50dc-83df-b8091afd446e
+
+	measure 'Rank Pais' =
+			IF(
+			    ISINSCOPE( Paises[Pais] ),
+			    RANKX( ALLSELECTED( Paises[Pais] ), [Ingresos Act], , DESC )
+			)
+		formatString: 0
+		isHidden
+		displayFolder: 03 Comparacion
+		lineageTag: f78243ba-bd68-5b06-bfca-8fce3d94f6c8
+
+	measure 'Part Ingresos Top 10' = IF( ISINSCOPE( Paises[Pais] ) && [Rank Pais] <= 10, [Part Ingresos Act] )
+		formatString: 0.0%
+		displayFolder: 03 Comparacion
+		lineageTag: 52e3ca15-de8e-5c79-95b6-86f479d80634
+
+	measure 'Color Var Ingresos' = IF( [Var Ingresos] < 0, "#C62828", "#1E7B3C" )
+		isHidden
+		displayFolder: 03 Comparacion
+		lineageTag: 988e9022-22c9-58d7-9f05-21cf223baaa8
+
+	measure 'Color Var Envios' = IF( [Var Envios] < 0, "#C62828", "#1E7B3C" )
+		isHidden
+		displayFolder: 03 Comparacion
+		lineageTag: d512c118-ce0a-5ccd-bfdd-2b86e7905154
+
+	/// (Envíos act - Envíos base) x Ingreso por envío de la base.
+	measure 'Puente Volumen' =
+			VAR _s1 = [Envios Act]
+			VAR _s0 = [Envios Base]
+			VAR _r0 = [Ingresos Base]
+			RETURN
+			    IF( _s0 <> 0, ( _s1 - _s0 ) * DIVIDE( _r0, _s0 ) )
+		formatString: € #,0
+		displayFolder: 04 Puente precio-volumen-mezcla
+		lineageTag: 509d6f4f-e400-5b71-8f58-97430efd1a22
+
+	/// Cambio de mezcla entre 18 segmentos (producto x rango de peso) valorado al ingreso por envío de la base.
+	measure 'Puente Mezcla' =
+			VAR _seg =
+			    ADDCOLUMNS(
+			        CROSSJOIN( VALUES( Productos[Producto] ), VALUES( 'Rangos Peso'[Rango Peso] ) ),
+			        "@s1", [Envios Act],
+			        "@s0", [Envios Base],
+			        "@r1", [Ingresos Act],
+			        "@r0", [Ingresos Base]
+			    )
+			VAR _tS1 = SUMX( _seg, [@s1] )
+			VAR _tS0 = SUMX( _seg, [@s0] )
+			VAR _tR0 = SUMX( _seg, [@r0] )
+			VAR _p0 = DIVIDE( _tR0, _tS0 )
+			VAR _mix = SUMX( _seg, [@s1] * IF( [@s0] <> 0, DIVIDE( [@r0], [@s0] ), DIVIDE( [@r1], [@s1] ) ) )
+			RETURN
+			    IF( _tS0 <> 0, _mix - _tS1 * _p0 )
+		formatString: € #,0
+		displayFolder: 04 Puente precio-volumen-mezcla
+		lineageTag: 76722aec-cab8-567b-874c-e129ba88f06e
+
+	/// Resto: ingreso por envío dentro de cada segmento (tarifa, recargos, tipo de cambio y mezcla de países).
+	measure 'Puente Precio' =
+			VAR _d = [Ingresos Act] - [Ingresos Base]
+			VAR _v = [Puente Volumen]
+			RETURN
+			    IF( NOT ISBLANK( _v ), _d - _v - [Puente Mezcla] )
+		formatString: € #,0
+		displayFolder: 04 Puente precio-volumen-mezcla
+		lineageTag: 5ddab8a5-a2e4-5783-a78f-549f5cbdb375
+
+	measure 'Puente Valor' =
+			VAR _c = SELECTEDVALUE( 'Componentes Puente'[Orden] )
+			RETURN
+			    IF(
+			        HASONEVALUE( 'Componentes Puente'[Orden] ),
+			        SWITCH( _c, 1, [Puente Volumen], 2, [Puente Mezcla], 3, [Puente Precio] ),
+			        [Ingresos Act] - [Ingresos Base]
+			    )
+		formatString: € #,0
+		displayFolder: 04 Puente precio-volumen-mezcla
+		lineageTag: 1b769e91-086e-545d-ae37-7d649f59b70b
+
+	measure 'Part Precio Crecimiento' = DIVIDE( [Puente Precio], [Ingresos Act] - [Ingresos Base] )
+		formatString: 0.0%
+		displayFolder: 04 Puente precio-volumen-mezcla
+		lineageTag: f32ba469-1a41-5c1a-8b70-403cc06565fc
+
+	/// Ruta = territorio + país socio + producto. Activa si tuvo envíos en el periodo.
+	measure 'Rutas Activas Act' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			VAR _t =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Ventas[Clave Ruta] ), REMOVEFILTERS( Calendario ) ),
+			        "@ea", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 )
+			    )
+			RETURN
+			    COUNTROWS( FILTER( _t, [@ea] > 0 ) )
+		formatString: #,0
+		displayFolder: 05 Base de rutas
+		lineageTag: 145b3e9c-2cdf-537c-b3dd-e261935ddc4b
+
+	measure 'Rutas Activas Base' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			VAR _t =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Ventas[Clave Ruta] ), REMOVEFILTERS( Calendario ) ),
+			        "@eb", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+			    )
+			RETURN
+			    COUNTROWS( FILTER( _t, [@eb] > 0 ) )
+		formatString: #,0
+		displayFolder: 05 Base de rutas
+		lineageTag: 9815eca3-87fe-5073-bea5-9c1dc249ff13
+
+	measure 'Var Rutas Activas' =
+			VAR _vb = [Rutas Activas Base]
+			VAR _va = [Rutas Activas Act]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 05 Base de rutas
+		lineageTag: 95302971-3a89-52bf-af49-98ddced7f41b
+
+	/// Rutas con envíos en la base y ninguno en el periodo actual.
+	measure 'Rutas Perdidas' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			VAR _t =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Ventas[Clave Ruta] ), REMOVEFILTERS( Calendario ) ),
+			        "@ea", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 ),
+			        "@eb", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+			    )
+			RETURN
+			    COUNTROWS( FILTER( _t, [@eb] > 0 && NOT ( [@ea] > 0 ) ) )
+		formatString: #,0
+		displayFolder: 05 Base de rutas
+		lineageTag: 198710e7-4165-5e7e-8711-8f3815d32ec3
+
+	measure 'Ingresos Rutas Perdidas' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			VAR _t =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Ventas[Clave Ruta] ), REMOVEFILTERS( Calendario ) ),
+			        "@ea", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 ),
+			        "@eb", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 ),
+			        "@ib", CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+			    )
+			RETURN
+			    SUMX( FILTER( _t, [@eb] > 0 && NOT ( [@ea] > 0 ) ), [@ib] )
+		formatString: € #,0
+		displayFolder: 05 Base de rutas
+		lineageTag: ce85faa1-f60a-5708-ac6e-fcec45d44628
+
+	measure 'Rutas Nuevas' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			VAR _t =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Ventas[Clave Ruta] ), REMOVEFILTERS( Calendario ) ),
+			        "@ea", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 ),
+			        "@eb", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 )
+			    )
+			RETURN
+			    COUNTROWS( FILTER( _t, [@ea] > 0 && NOT ( [@eb] > 0 ) ) )
+		formatString: #,0
+		displayFolder: 05 Base de rutas
+		lineageTag: b733c9ba-4156-5a44-a4e3-fc8ebf3c9862
+
+	measure 'Ingresos Rutas Nuevas' =
+			VAR _a0 = [_Ini Act]
+			VAR _a1 = [_Fin Act]
+			VAR _b0 = [_Ini Base]
+			VAR _b1 = [_Fin Base]
+			VAR _t =
+			    ADDCOLUMNS(
+			        CALCULATETABLE( VALUES( Ventas[Clave Ruta] ), REMOVEFILTERS( Calendario ) ),
+			        "@ea", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 ),
+			        "@eb", CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _b0 && Calendario[Mes Indice] <= _b1 ),
+			        "@ia", CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _a0 && Calendario[Mes Indice] <= _a1 )
+			    )
+			RETURN
+			    SUMX( FILTER( _t, [@ea] > 0 && NOT ( [@eb] > 0 ) ), [@ia] )
+		formatString: € #,0
+		displayFolder: 05 Base de rutas
+		lineageTag: 5bc9c675-8737-5224-a9fa-d030e30e1a27
+
+	/// Crecimiento de ingresos por día hábil del acumulado del año frente al mismo tramo del año anterior.
+	measure '_Factor Ingresos' =
+			VAR _fa0 = CALCULATE( MAX( Periodos[Ini Act] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+			VAR _fa1 = CALCULATE( MAX( Periodos[Fin Act] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+			VAR _fb0 = CALCULATE( MAX( Periodos[Ini Base] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+			VAR _fb1 = CALCULATE( MAX( Periodos[Fin Base] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+			VAR _va = CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _fa0 && Calendario[Mes Indice] <= _fa1 )
+			VAR _da = CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _fa0 && Calendario[Mes Indice] <= _fa1 )
+			VAR _vb = CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _fb0 && Calendario[Mes Indice] <= _fb1 )
+			VAR _db = CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _fb0 && Calendario[Mes Indice] <= _fb1 )
+			RETURN
+			    DIVIDE( DIVIDE( _va, _da ), DIVIDE( _vb, _db ) )
+		formatString: 0.000
+		isHidden
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 363b9981-905c-5d7c-ac59-841bf28c3f47
+
+	/// Línea base: mismo mes del año anterior por día hábil x crecimiento del acumulado x días hábiles del mes.
+	measure 'Ingresos Proyectados' =
+			VAR _i = SELECTEDVALUE( Calendario[Mes Indice] )
+			VAR _c = [_Indice Corte]
+			RETURN
+			    IF(
+			        _i = _c,
+			        [Ingresos],
+			        IF(
+			            _i > _c && _i <= _c + 6,
+			            VAR _vLy = CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _i - 12 )
+			            VAR _dLy = CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _i - 12 )
+			            VAR _dMes = CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _i )
+			            RETURN
+			                DIVIDE( _vLy, _dLy ) * [_Factor Ingresos] * _dMes
+			        )
+			    )
+		formatString: € #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 908e95cc-1465-5c9b-813f-7060938599ca
+
+	measure 'Ingresos Proyectados 6M' =
+			VAR _c = [_Indice Corte]
+			RETURN
+			    SUMX(
+			        FILTER( ALL( Calendario[Mes Indice] ), Calendario[Mes Indice] > _c && Calendario[Mes Indice] <= _c + 6 ),
+			        [Ingresos Proyectados]
+			    )
+		formatString: € #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 262b288a-09b3-5b57-809b-a00c92e3e1b5
+
+	measure 'Ingresos AA 6M' =
+			VAR _c = [_Indice Corte]
+			RETURN
+			    CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] > _c - 12 && Calendario[Mes Indice] <= _c - 6 )
+		formatString: € #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 9ee6930f-ef98-58cc-b101-29a183ef7769
+
+	measure 'Var Proyeccion Ingresos' =
+			VAR _vb = [Ingresos AA 6M]
+			VAR _va = [Ingresos Proyectados 6M]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 3caa5318-84a2-521c-a51b-3ce1af4ce43b
+
+	measure 'Ingresos Serie Real' =
+			VAR _i = SELECTEDVALUE( Calendario[Mes Indice] )
+			VAR _c = [_Indice Corte]
+			RETURN
+			    IF( _i >= _c - 15 && _i <= _c, [Ingresos] )
+		formatString: € #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: fff92d82-6e5e-585d-85bc-9f369c077158
+
+	/// Crecimiento de envios por día hábil del acumulado del año frente al mismo tramo del año anterior.
+	measure '_Factor Envios' =
+			VAR _fa0 = CALCULATE( MAX( Periodos[Ini Act] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+			VAR _fa1 = CALCULATE( MAX( Periodos[Fin Act] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+			VAR _fb0 = CALCULATE( MAX( Periodos[Ini Base] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+			VAR _fb1 = CALCULATE( MAX( Periodos[Fin Base] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+			VAR _va = CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _fa0 && Calendario[Mes Indice] <= _fa1 )
+			VAR _da = CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _fa0 && Calendario[Mes Indice] <= _fa1 )
+			VAR _vb = CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _fb0 && Calendario[Mes Indice] <= _fb1 )
+			VAR _db = CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] >= _fb0 && Calendario[Mes Indice] <= _fb1 )
+			RETURN
+			    DIVIDE( DIVIDE( _va, _da ), DIVIDE( _vb, _db ) )
+		formatString: 0.000
+		isHidden
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 8e536843-d7f4-5016-8dbf-b8cea76f56bc
+
+	/// Línea base: mismo mes del año anterior por día hábil x crecimiento del acumulado x días hábiles del mes.
+	measure 'Envios Proyectados' =
+			VAR _i = SELECTEDVALUE( Calendario[Mes Indice] )
+			VAR _c = [_Indice Corte]
+			RETURN
+			    IF(
+			        _i = _c,
+			        [Envios],
+			        IF(
+			            _i > _c && _i <= _c + 6,
+			            VAR _vLy = CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _i - 12 )
+			            VAR _dLy = CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _i - 12 )
+			            VAR _dMes = CALCULATE( SUM( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _i )
+			            RETURN
+			                DIVIDE( _vLy, _dLy ) * [_Factor Envios] * _dMes
+			        )
+			    )
+		formatString: #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 3d7b4590-a61a-528e-b0b8-1e12acb02caa
+
+	measure 'Envios Proyectados 6M' =
+			VAR _c = [_Indice Corte]
+			RETURN
+			    SUMX(
+			        FILTER( ALL( Calendario[Mes Indice] ), Calendario[Mes Indice] > _c && Calendario[Mes Indice] <= _c + 6 ),
+			        [Envios Proyectados]
+			    )
+		formatString: #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: f08d6ef2-a428-572e-8b2d-f929e8175e0d
+
+	measure 'Envios AA 6M' =
+			VAR _c = [_Indice Corte]
+			RETURN
+			    CALCULATE( [Envios], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] > _c - 12 && Calendario[Mes Indice] <= _c - 6 )
+		formatString: #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: b045f42b-eec0-5b5d-80fd-877cb9d49cf0
+
+	measure 'Var Proyeccion Envios' =
+			VAR _vb = [Envios AA 6M]
+			VAR _va = [Envios Proyectados 6M]
+			RETURN
+			    IF( NOT ISBLANK( _vb ) && _vb <> 0 && NOT ISBLANK( _va ), DIVIDE( _va - _vb, ABS( _vb ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 30be7f8a-1c63-5a72-8055-3482c4070577
+
+	measure 'Envios Serie Real' =
+			VAR _i = SELECTEDVALUE( Calendario[Mes Indice] )
+			VAR _c = [_Indice Corte]
+			RETURN
+			    IF( _i >= _c - 15 && _i <= _c, [Envios] )
+		formatString: #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 19cda631-5dc2-5220-a4e1-340e58f19679
+
+	measure 'Etiqueta Proyeccion' =
+			VAR _c = [_Indice Corte]
+			VAR _m1 = MOD( _c + 1, 12 ) + 1
+			VAR _y1 = INT( ( _c + 1 ) / 12 )
+			VAR _m6 = MOD( _c + 6, 12 ) + 1
+			VAR _y6 = INT( ( _c + 6 ) / 12 )
+			RETURN
+			    SWITCH( _m1, 1, "ene", 2, "feb", 3, "mar", 4, "abr", 5, "may", 6, "jun", 7, "jul", 8, "ago", 9, "sep", 10, "oct", 11, "nov", 12, "dic", "" ) & IF( _y1 <> _y6, " " & _y1, "" ) & "–" & SWITCH( _m6, 1, "ene", 2, "feb", 3, "mar", 4, "abr", 5, "may", 6, "jun", 7, "jul", 8, "ago", 9, "sep", 10, "oct", 11, "nov", 12, "dic", "" ) & " " & _y6
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 14ea60db-8d21-532d-a03b-f1c15a3081b2
+
+	measure 'Anio Proyeccion Base' = INT( ( [_Indice Corte] - 6 ) / 12 )
+		formatString: 0
+		isHidden
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 723ff1e7-a88e-5c4d-9c88-4cda38cec7a6
+
+	measure 'Meta Pct Envios' = CALCULATE( MAX( 'Supuestos Plan'[Meta Pct] ), 'Supuestos Plan'[Frente] = "Envíos" )
+		formatString: 0.0%
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 6d159c80-8afd-59fc-bb7d-6948eeb052cf
+
+	measure 'Meta Pct Ingresos' = CALCULATE( MAX( 'Supuestos Plan'[Meta Pct] ), 'Supuestos Plan'[Frente] = "Ingresos" )
+		formatString: 0.0%
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 23d4ab87-5f58-52ea-bbf0-c976993fb99b
+
+	measure 'Meta Envios 6M' = [Envios Proyectados 6M] * ( 1 + [Meta Pct Envios] )
+		formatString: #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: f170a8c0-f8f1-55cd-ad6f-c6df2a8072b4
+
+	measure 'Meta Ingresos 6M' = [Ingresos Proyectados 6M] * ( 1 + [Meta Pct Ingresos] )
+		formatString: € #,0
+		displayFolder: 06 Proyeccion y plan
+		lineageTag: 4300960c-a906-5dad-8f62-d7f3f1ed270b
+
+	/// Ingresos por día hábil, media móvil de 3 meses, índice: promedio del primer año = 100.
+	measure 'Indice Ingresos Dia MM3' =
+			VAR _i = SELECTEDVALUE( Calendario[Mes Indice] )
+			VAR _p = [_Primer Indice]
+			VAR _c = [_Indice Corte]
+			VAR _y1 = [_Primer Anio]
+			VAR _base = CALCULATE( DIVIDE( [Ingresos], [Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Año] = _y1 )
+			VAR _v = CALCULATE( DIVIDE( [Ingresos], [Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] > _i - 3 && Calendario[Mes Indice] <= _i )
+			RETURN
+			    IF( NOT ISBLANK( _i ) && _i >= _p + 2 && _i <= _c, DIVIDE( _v, _base ) * 100 )
+		formatString: 0.0
+		displayFolder: 07 Indices
+		lineageTag: f2c1a9dc-f30b-59fe-aaac-833aebe533c1
+
+	/// Envios por día hábil, media móvil de 3 meses, índice: promedio del primer año = 100.
+	measure 'Indice Envios Dia MM3' =
+			VAR _i = SELECTEDVALUE( Calendario[Mes Indice] )
+			VAR _p = [_Primer Indice]
+			VAR _c = [_Indice Corte]
+			VAR _y1 = [_Primer Anio]
+			VAR _base = CALCULATE( DIVIDE( [Envios], [Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Año] = _y1 )
+			VAR _v = CALCULATE( DIVIDE( [Envios], [Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Mes Indice] > _i - 3 && Calendario[Mes Indice] <= _i )
+			RETURN
+			    IF( NOT ISBLANK( _i ) && _i >= _p + 2 && _i <= _c, DIVIDE( _v, _base ) * 100 )
+		formatString: 0.0
+		displayFolder: 07 Indices
+		lineageTag: c1ad04f8-5d66-5a56-9b80-fbddad0aeb8f
+
+	measure 'T Tijera' =
+			VAR _c = [_Indice Corte]
+			VAR _ir = CALCULATE( [Indice Ingresos Dia MM3], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _c )
+			VAR _ie = CALCULATE( [Indice Envios Dia MM3], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _c )
+			VAR _y1 = [_Primer Anio]
+			VAR _cola =
+			    IF( _ir - _ie > 10, ": la brecha es precio, no volumen",
+			        IF( _ie - _ir > 10, ": crece más el volumen que el ingreso", ": ingresos y envíos van a la par" ) )
+			RETURN
+			    IF(
+			        ISBLANK( _ir ) || ISBLANK( _ie ),
+			        "Ingresos y envíos por día hábil (índice " & _y1 & " = 100)",
+			        "Desde " & _y1 & ", ingresos por día " & FORMAT( ( _ir / 100 - 1 ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " y envíos por día " & FORMAT( ( _ie / 100 - 1 ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & _cola
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 26f5bdde-59b9-5926-8219-02d44ec1a731
+
+	measure 'T Estacionalidad' =
+			VAR _completos = FILTER( VALUES( Calendario[Año] ), CALCULATE( COUNTROWS( Calendario ), Calendario[Tiene Datos] = TRUE() ) = 12 )
+			VAR _est =
+			    ADDCOLUMNS(
+			        VALUES( Calendario[Mes Num] ),
+			        "@ix",
+			            AVERAGEX(
+			                _completos,
+			                VAR _ey = Calendario[Año]
+			                VAR _em = Calendario[Mes Num]
+			                RETURN
+			                    DIVIDE(
+			                        CALCULATE( DIVIDE( [Ingresos], [Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Año] = _ey, Calendario[Mes Num] = _em ),
+			                        CALCULATE( DIVIDE( [Ingresos], [Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Año] = _ey )
+			                    )
+			            )
+			    )
+			VAR _tMin = TOPN( 1, _est, [@ix], ASC )
+			VAR _tMax = TOPN( 1, _est, [@ix], DESC )
+			VAR _mMin = MINX( _tMin, Calendario[Mes Num] )
+			VAR _vMin = MINX( _tMin, [@ix] )
+			VAR _mMax = MINX( _tMax, Calendario[Mes Num] )
+			VAR _vMax = MINX( _tMax, [@ix] )
+			VAR _nComp = COUNTROWS( _completos )
+			RETURN
+			    IF(
+			        _nComp = 0,
+			        "Ingresos por día hábil, mes a mes y por año",
+			        "Estacionalidad: " & SWITCH( _mMin, 1, "enero", 2, "febrero", 3, "marzo", 4, "abril", 5, "mayo", 6, "junio", 7, "julio", 8, "agosto", 9, "septiembre", 10, "octubre", 11, "noviembre", 12, "diciembre", "" ) & " es el mes más flojo (" & FORMAT( ( _vMin - 1 ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " frente al promedio) y "
+			            & SWITCH( _mMax, 1, "enero", 2, "febrero", 3, "marzo", 4, "abril", 5, "mayo", 6, "junio", 7, "julio", 8, "agosto", 9, "septiembre", 10, "octubre", 11, "noviembre", 12, "diciembre", "" ) & " el más fuerte (" & FORMAT( ( _vMax - 1 ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ")"
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 7d5024f5-023e-557f-bbda-1721c5ef2781
+
+	measure 'T Envios Dia' =
+			VAR _ve = [Var Envios Dia]
+			VAR _vi = [Var Ingresos Dia]
+			RETURN
+			    IF(
+			        ISBLANK( _ve ),
+			        "Envíos por día hábil, mes a mes y por año",
+			        "Envíos por día hábil " & FORMAT( _ve * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " (" & [Etiqueta Act] & " vs " & [Etiqueta Base] & "), frente a "
+			            & FORMAT( _vi * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " de los ingresos"
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 558b44f9-c521-5f99-b524-b9befd401679
+
+	measure 'T Rendimiento' =
+			VAR _b = [Ingreso por Envio Base]
+			VAR _a = [Ingreso por Envio Act]
+			VAR _vk = [Var Kg por Envio]
+			RETURN
+			    IF(
+			        ISBLANK( _b ),
+			        "Ingreso por envío (línea) y kilos por envío (columnas)",
+			        "Ingreso por envío: " & "€ " & FORMAT( _b, "#,0.0", "es-CO" ) & " → " & "€ " & FORMAT( _a, "#,0.0", "es-CO" ) & " (" & FORMAT( [Var Ingreso por Envio] * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "); kilos por envío "
+			            & FORMAT( _vk * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %"
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 2da34116-1f4a-5963-8207-8b2823d1633f
+
+	measure 'T Puente' =
+			VAR _d = [Ingresos Act] - [Ingresos Base]
+			VAR _pp = [Puente Precio]
+			VAR _pv = [Puente Volumen]
+			VAR _pm = [Puente Mezcla]
+			RETURN
+			    IF(
+			        ISBLANK( _pv ),
+			        "Puente de ingresos: volumen, mezcla y precio",
+			        "De " & IF( _d < 0, "−", "+" ) & IF( ABS( ABS( _d ) ) >= 1000000, "€ " & FORMAT( ABS( _d ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _d ) ) >= 10000, "€ " & FORMAT( ABS( _d ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _d ), "#,0", "es-CO" ) ) ) & " de variación: precio " & IF( _pp < 0, "−", "+" ) & IF( ABS( ABS( _pp ) ) >= 1000000, "€ " & FORMAT( ABS( _pp ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _pp ) ) >= 10000, "€ " & FORMAT( ABS( _pp ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _pp ), "#,0", "es-CO" ) ) ) & ", volumen " & IF( _pv < 0, "−", "+" ) & IF( ABS( ABS( _pv ) ) >= 1000000, "€ " & FORMAT( ABS( _pv ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _pv ) ) >= 10000, "€ " & FORMAT( ABS( _pv ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _pv ), "#,0", "es-CO" ) ) ) & " y mezcla " & IF( _pm < 0, "−", "+" ) & IF( ABS( ABS( _pm ) ) >= 1000000, "€ " & FORMAT( ABS( _pm ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _pm ) ) >= 10000, "€ " & FORMAT( ABS( _pm ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _pm ), "#,0", "es-CO" ) ) )
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: fa196141-8b09-51c6-a458-2efa82783072
+
+	measure 'T Productos' =
+			VAR _td = ADDCOLUMNS( VALUES( Productos[Producto Nombre] ), "@v", [Var Envios] )
+			VAR _tdF = FILTER( _td, NOT ISBLANK( [@v] ) )
+			VAR _tTop = TOPN( 1, _tdF, [@v], DESC )
+			VAR _nTop = MINX( _tTop, Productos[Producto Nombre] )
+			VAR _vTop = MINX( _tTop, [@v] )
+			VAR _nNeg = COUNTROWS( FILTER( _tdF, [@v] < 0 ) )
+			RETURN
+			    IF(
+			        ISBLANK( _vTop ),
+			        "Variación de ingresos y envíos por producto",
+			        "Por producto: " & _nTop & " es el que más crece en envíos (" & FORMAT( _vTop * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ")"
+			            & IF( _nNeg > 0, "; " & _nNeg & IF( _nNeg = 1, " producto pierde envíos", " productos pierden envíos" ), "" )
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 2b56ab37-41eb-5bd5-b77e-4cc182dc8d0c
+
+	measure 'T Canales' =
+			VAR _tc = FILTER( ADDCOLUMNS( VALUES( Territorios[Canal Nombre] ), "@v", [Var Envios] ), NOT ISBLANK( [@v] ) )
+			VAR _tPeor = TOPN( 1, _tc, [@v], ASC )
+			VAR _tMejor = TOPN( 1, _tc, [@v], DESC )
+			VAR _nPeor = MINX( _tPeor, Territorios[Canal Nombre] )
+			VAR _nMejor = MINX( _tMejor, Territorios[Canal Nombre] )
+			RETURN
+			    IF(
+			        COUNTROWS( _tc ) < 2,
+			        "Variación de ingresos y envíos por canal",
+			        "Por canal: envíos de " & _nPeor & " " & FORMAT( MINX( _tPeor, [@v] ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "; " & _nMejor & " " & FORMAT( MINX( _tMejor, [@v] ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %"
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 514b9410-5954-5cf9-8d5d-42ed8993a1d9
+
+	measure 'T Rangos' =
+			VAR _td = ADDCOLUMNS( VALUES( 'Rangos Peso'[Etiqueta] ), "@v", [Var Ingresos] )
+			VAR _tdF = FILTER( _td, NOT ISBLANK( [@v] ) )
+			VAR _tTop = TOPN( 1, _tdF, [@v], ASC )
+			VAR _nTop = MINX( _tTop, 'Rangos Peso'[Etiqueta] )
+			VAR _vTop = MINX( _tTop, [@v] )
+			VAR _tMx = TOPN( 1, _tdF, [@v], DESC )
+			RETURN
+			    IF(
+			        ISBLANK( _vTop ),
+			        "Variación de ingresos y envíos por rango de peso",
+			        "Por peso: " & MINX( _tMx, 'Rangos Peso'[Etiqueta] ) & " crece más en ingresos (" & FORMAT( MINX( _tMx, [@v] ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "); "
+			            & _nTop & " es el más débil (" & FORMAT( _vTop * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ")"
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: ab46eca1-cc3a-5714-a04a-6510dafed4b2
+
+	measure 'T Paises' =
+			VAR _tot = CALCULATE( [Ingresos Act], ALLSELECTED( Paises ) )
+			VAR _tp = FILTER( ADDCOLUMNS( ALLSELECTED( Paises[Pais] ), "@r", [Ingresos Act] ), NOT ISBLANK( [@r] ) )
+			VAR _top4 = SUMX( TOPN( 4, _tp, [@r], DESC ), [@r] )
+			VAR _t1 = TOPN( 1, _tp, [@r], DESC )
+			RETURN
+			    IF(
+			        ISBLANK( _tot ) || _tot = 0,
+			        "Participación de los 10 principales países",
+			        "4 países concentran el " & FORMAT( DIVIDE( _top4, _tot ) * 100, "0", "es-CO" ) & " %" & " del ingreso; " & MINX( _t1, Paises[Pais] ) & " solo, el "
+			            & FORMAT( DIVIDE( MINX( _t1, [@r] ), _tot ) * 100, "0", "es-CO" ) & " %"
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 3eb86926-efea-59bb-80ca-ca4281b343ef
+
+	measure 'T Canal Indice' =
+			VAR _c = [_Indice Corte]
+			VAR _y1 = [_Primer Anio]
+			VAR _ti = FILTER(
+			    ADDCOLUMNS( VALUES( Territorios[Canal Nombre] ), "@ix", CALCULATE( [Indice Envios Dia MM3], REMOVEFILTERS( Calendario ), Calendario[Mes Indice] = _c ) ),
+			    NOT ISBLANK( [@ix] ) )
+			VAR _tW = TOPN( 1, _ti, [@ix], ASC )
+			VAR _tB = TOPN( 1, _ti, [@ix], DESC )
+			RETURN
+			    IF(
+			        COUNTROWS( _ti ) < 2,
+			        "Envíos por día hábil por canal (índice " & _y1 & " = 100, media móvil 3 meses)",
+			        "Envíos por día desde " & _y1 & ": " & MINX( _tW, Territorios[Canal Nombre] ) & " " & FORMAT( ( MINX( _tW, [@ix] ) / 100 - 1 ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %"
+			            & ", " & MINX( _tB, Territorios[Canal Nombre] ) & " " & FORMAT( ( MINX( _tB, [@ix] ) / 100 - 1 ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %"
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: bd6535bc-6088-5e65-9ad2-979395c9b6f0
+
+	measure 'T Rutas' =
+			VAR _rp = COALESCE( [Rutas Perdidas], 0 )
+			VAR _rn = COALESCE( [Rutas Nuevas], 0 )
+			RETURN
+			    "Rutas: se apagaron " & FORMAT( _rp, "#,0", "es-CO" ) & " y se encendieron " & FORMAT( _rn, "#,0", "es-CO" ) & " (" & [Etiqueta Act] & " vs " & [Etiqueta Base] & ")"
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 03779c37-f8f9-5c24-adea-dfec49f4f874
+
+	measure 'T Proy Ingresos' =
+			VAR _p = [Ingresos Proyectados 6M]
+			RETURN
+			    "Ingresos " & [Etiqueta Proyeccion] & ": línea base " & IF( ABS( _p ) >= 1000000, "€ " & FORMAT( _p / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _p ) >= 10000, "€ " & FORMAT( _p / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _p, "#,0", "es-CO" ) ) ) & " (" & FORMAT( [Var Proyeccion Ingresos] * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " vs "
+			        & [Anio Proyeccion Base] & ") si se mantiene el ritmo de " & CALCULATE( MAX( Periodos[Etiqueta Act] ), REMOVEFILTERS( Periodos ), Periodos[Orden] = 1 )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 6f9abf6d-e17d-5373-8d31-1e0e8a0975e3
+
+	measure 'T Proy Envios' =
+			VAR _p = [Envios Proyectados 6M]
+			VAR _v = [Var Proyeccion Envios]
+			RETURN
+			    "Envíos " & [Etiqueta Proyeccion] & ": línea base " & FORMAT( _p, "#,0", "es-CO" ) & " (" & FORMAT( _v * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ")"
+			        & IF( _v < 0.05, ": sin acciones, el volumen apenas crece", "" )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 937c0397-2853-59d8-bdb0-207b7fefbc69
+
+	measure 'T Territorios' = "Canales y territorios · " & [Etiqueta Act] & " vs " & [Etiqueta Base]
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 69332d89-431f-5c84-b1d5-6d3fab972619
+
+	measure 'T Paises Tabla' = "Países socios · " & [Etiqueta Act] & " vs " & [Etiqueta Base]
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: 1dcd9013-1d50-5b2c-a295-eea351f95d77
+
+	measure 'T Subregion' =
+			VAR _ts = FILTER( ADDCOLUMNS( VALUES( Paises[Subregion] ), "@v", [Var Envios] ), NOT ISBLANK( [@v] ) )
+			VAR _tB = TOPN( 1, _ts, [@v], DESC )
+			RETURN
+			    IF(
+			        ISBLANK( MINX( _tB, [@v] ) ),
+			        "Variación por subregión",
+			        "Por subregión: " & MINX( _tB, Paises[Subregion] ) & " es la que más crece en envíos (" & FORMAT( MINX( _tB, [@v] ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ")"
+			    )
+		displayFolder: 08 Titulos dinamicos
+		lineageTag: d0109387-36c9-54d1-a25f-1133fb6ba719
+
+	measure 'Sub RES' = "Por día hábil, los ingresos " & FORMAT( [Var Ingresos Dia] * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " y los envíos " & FORMAT( [Var Envios Dia] * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " (" & [Etiqueta Act] & " vs " & [Etiqueta Base] & ")"
+		displayFolder: 09 Subtitulos banner
+		lineageTag: 334972cf-ee01-5b93-9a6e-29869e457244
+
+	measure 'Sub EVO' =
+			VAR _vie = [Var Ingreso por Envio]
+			VAR _vke = [Var Kg por Envio]
+			VAR _vee = [Var Envios Dia]
+			RETURN
+			    "El ingreso por envío " & IF( _vie >= 0, "sube ", "baja " ) & FORMAT( ABS( _vie ) * 100, "0.0", "es-CO" ) & " %"
+			        & IF( _vke < 0, " aunque cada envío pesa " & FORMAT( ABS( _vke ) * 100, "0", "es-CO" ) & " %" & " menos", "" )
+			        & IF( _vee < 0.08, "; los envíos por día apenas se mueven (" & FORMAT( _vee * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ")", "; los envíos por día " & FORMAT( _vee * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" )
+		displayFolder: 09 Subtitulos banner
+		lineageTag: 64dfb4c7-4188-57e4-86de-5837437e4993
+
+	measure 'Sub MOT' =
+			VAR _d = [Ingresos Act] - [Ingresos Base]
+			VAR _pp = [Puente Precio]
+			RETURN
+			    IF(
+			        _d > 0 && _pp > _d,
+			        "El precio aporta " & IF( ABS( _pp ) >= 1000000, "€ " & FORMAT( _pp / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _pp ) >= 10000, "€ " & FORMAT( _pp / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _pp, "#,0", "es-CO" ) ) ) & ", más que todo el crecimiento (" & IF( ABS( _d ) >= 1000000, "€ " & FORMAT( _d / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _d ) >= 10000, "€ " & FORMAT( _d / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _d, "#,0", "es-CO" ) ) ) & "): volumen y mezcla juntos restan " & IF( ABS( ABS( _d - _pp ) ) >= 1000000, "€ " & FORMAT( ABS( _d - _pp ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _d - _pp ) ) >= 10000, "€ " & FORMAT( ABS( _d - _pp ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _d - _pp ), "#,0", "es-CO" ) ) ),
+			        IF(
+			            _d > 0 && _pp > 0,
+			            "El precio explica el " & FORMAT( DIVIDE( _pp, _d ) * 100, "0", "es-CO" ) & " %" & " del crecimiento de los ingresos; "
+			                & IF( [Puente Volumen] < 0, "el volumen resta " & IF( ABS( ABS( [Puente Volumen] ) ) >= 1000000, "€ " & FORMAT( ABS( [Puente Volumen] ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( [Puente Volumen] ) ) >= 10000, "€ " & FORMAT( ABS( [Puente Volumen] ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( [Puente Volumen] ), "#,0", "es-CO" ) ) ), "el volumen aporta el " & FORMAT( DIVIDE( [Puente Volumen], _d ) * 100, "0", "es-CO" ) & " %" ),
+			            "Qué explica la variación de los ingresos: volumen, mezcla y precio"
+			        )
+			    )
+		displayFolder: 09 Subtitulos banner
+		lineageTag: 15c163cb-7f94-5b71-b7b9-9e435f1f4140
+
+	measure 'Sub RIE' = "Concentración, base de rutas y volatilidad: dónde puede fallar el crecimiento"
+		displayFolder: 09 Subtitulos banner
+		lineageTag: 4e3aa3bc-b7c4-5403-bfb9-fccb62258f25
+
+	measure 'Sub PLA' = "Línea base y metas " & [Etiqueta Proyeccion] & ": crecer en envíos sin ceder el precio ganado"
+		displayFolder: 09 Subtitulos banner
+		lineageTag: d280cdbd-f47e-59a6-abf5-8a2b8beb9b02
+
+	/// Nombre en la portada. Cambiar aquí.
+	measure Presentador = "Juan Pablo Velandia Molina"
+		displayFolder: 10 Presentacion
+		lineageTag: 0ad3586d-8fab-573a-9104-a7fbff1b0967
+
+	/// Estilos comunes de todas las medidas HTML.
+	measure 'CSS Base' = "<style>html,body{background:transparent;margin:0;padding:0}*{box-sizing:border-box}body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1C1C1C;-webkit-font-smoothing:antialiased}::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#C62828;border-radius:4px}::-webkit-scrollbar-track{background:transparent}.sc{scrollbar-color:#C62828 transparent;scrollbar-width:thin;overflow-y:auto}.pos{color:#1E7B3C}.neg{color:#C62828}.neu{color:#7A7A7A}.ey{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#C62828;font-weight:700}</style>"
+		isHidden
+		displayFolder: 11 HTML
+		lineageTag: b7b748d0-d4bd-519e-8126-35166375e009
+
+	measure 'Etiqueta Datos' =
+			VAR _p = [_Primer Indice]
+			VAR _c = [_Indice Corte]
+			VAR _mp = MOD( _p, 12 ) + 1
+			VAR _mc = MOD( _c, 12 ) + 1
+			RETURN
+			    SWITCH( _mp, 1, "ene", 2, "feb", 3, "mar", 4, "abr", 5, "may", 6, "jun", 7, "jul", 8, "ago", 9, "sep", 10, "oct", 11, "nov", 12, "dic", "" ) & " " & INT( _p / 12 ) & " – " & SWITCH( _mc, 1, "ene", 2, "feb", 3, "mar", 4, "abr", 5, "may", 6, "jun", 7, "jul", 8, "ago", 9, "sep", 10, "oct", 11, "nov", 12, "dic", "" ) & " " & INT( _c / 12 )
+		displayFolder: 11 HTML
+		lineageTag: 447ed02b-3318-5cbc-8f90-62d604aeef1d
+
+	measure 'NAV Rail HTML' =
+			// Rail COMPARTIDO: la página activa sale del filtro de página sobre Nav_Paginas[Codigo].
+			// Alturas fijas (cabecera 104, filas 36, rótulo de anexos 28): los botones transparentes se colocan contra ellas.
+			VAR _pag = SELECTEDVALUE( Nav_Paginas[Codigo] )
+			VAR _nav = ALL( Nav_Paginas )
+			VAR _ord = COALESCE( MAXX( FILTER( _nav, Nav_Paginas[Codigo] = _pag ), Nav_Paginas[Orden] ), 0 )
+			VAR _tot = COUNTROWS( _nav )
+			VAR _primAnexo = MINX( FILTER( _nav, Nav_Paginas[Grupo] = "Anexos" ), Nav_Paginas[Orden] )
+			VAR _items =
+			    CONCATENATEX(
+			        _nav,
+			        IF( Nav_Paginas[Orden] = _primAnexo, "<div class='grp'>Anexos</div>", "" )
+			            & "<div class='it" & IF( Nav_Paginas[Codigo] = _pag, " on", "" )
+			            & "'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"
+			            & Nav_Paginas[Icono] & "</svg><span>" & Nav_Paginas[Nombre Corto] & "</span></div>",
+			        "",
+			        Nav_Paginas[Orden], ASC
+			    )
+			VAR _ticks = CONCATENATEX( _nav, "<i" & IF( Nav_Paginas[Orden] <= _ord, " class='on'", "" ) & "></i>", "", Nav_Paginas[Orden], ASC )
+			RETURN
+			    [CSS Base] & "<style>.rail{height:100vh;background:#1C1C1C;display:flex;flex-direction:column;overflow:hidden}.hd{flex:0 0 104px;height:104px;padding:14px 14px 0;display:flex;flex-direction:column;gap:5px}.tag{align-self:flex-start;background:#D6E4EE;color:#1C1C1C;font-size:11px;font-weight:700;letter-spacing:.8px;padding:3px 8px;border-radius:2px;text-transform:uppercase}.hd b{color:#FFFFFF;font-size:15px;font-weight:600;line-height:1.15;margin-top:4px}.hd .sb{color:#9A9A9A;font-size:11px}.it{flex:0 0 36px;height:36px;display:flex;align-items:center;gap:10px;padding:0 14px 0 11px;color:#BDBDBD;font-size:13px;border-left:3px solid transparent;white-space:nowrap;overflow:hidden}.it svg{flex:0 0 16px;width:16px;height:16px}.it.on{background:#FFFFFF;color:#1C1C1C;font-weight:600;border-left-color:#C62828}.grp{flex:0 0 28px;height:28px;display:flex;align-items:flex-end;padding:0 14px 6px;color:#7A7A7A;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;border-top:1px solid #333333}.ft{margin-top:auto;padding:12px 14px 14px;border-top:1px solid #333333}.ft .mt{display:flex;justify-content:space-between;color:#7A7A7A;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}.tk{display:flex;gap:3px}.tk i{flex:1 1 0;height:3px;background:#3A3A3A}.tk i.on{background:#D6E4EE}</style>"
+			        & "<div class='rail'><div class='hd'><span class='tag'>Mensajería</span><b>Diagnóstico comercial</b><span class='sb'>Colombia · "
+			        & [Etiqueta Datos] & "</span></div>"
+			        & _items
+			        & "<div class='ft'><div class='mt'><span>Sección</span><span>" & _ord & " / " & _tot & "</span></div><div class='tk'>" & _ticks & "</div></div>"
+			        & "</div>"
+		displayFolder: 11 HTML
+		lineageTag: d98f251e-f9cb-5859-8346-a0df6803db96
+
+	measure 'NAV Banner HTML' =
+			VAR _cod = SELECTEDVALUE( Nav_Paginas[Codigo] )
+			VAR _nom = SELECTEDVALUE( Nav_Paginas[Nombre] )
+			VAR _conFiltros = SELECTEDVALUE( Nav_Paginas[Con Filtros] ) = 1
+			VAR _anexo = SELECTEDVALUE( Nav_Paginas[Grupo] ) = "Anexos"
+			VAR _sub =
+			    SWITCH(
+			        _cod,
+			        "RES", [Sub RES],
+			        "EVO", [Sub EVO],
+			        "MOT", [Sub MOT],
+			        "RIE", [Sub RIE],
+			        "PLA", [Sub PLA],
+			        SELECTEDVALUE( Nav_Paginas[Subtitulo] )
+			    )
+			VAR _strip =
+			    IF(
+			        _conFiltros,
+			        "<span class='lb' style='left:7px'>Periodo</span>"
+			            & "<span class='lb' style='left:299px'>Producto</span>"
+			            & "<span class='lb' style='left:521px'>Canal</span>"
+			            & "<span class='lb' style='left:719px'>Región</span>"
+			            & "<span class='ch'>Valores en € · archivo escalado</span>",
+			        ""
+			    )
+			RETURN
+			    [CSS Base] & "<style>.bn{height:100vh;display:flex;flex-direction:column}.top{flex:0 0 70px;height:70px;background:#D6E4EE;padding:8px 16px 0;overflow:hidden}.top .eb{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#3E5568;font-weight:700}.top h1{margin:1px 0 0;font-size:20px;line-height:1.15;color:#1C1C1C;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .sub{font-size:12.5px;color:#1F3344;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.strip{flex:0 0 36px;height:36px;border-bottom:1px solid #E6E6E6;position:relative}.lb{position:absolute;top:15px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#7A7A7A;font-weight:700}.ch{position:absolute;right:6px;top:12px;font-size:10.5px;color:#3E5568;background:#E8EFF5;padding:2px 8px;border-radius:2px}</style>"
+			        & "<div class='bn'><div class='top'><div class='eb'>" & IF( _anexo, "Anexo · ", "" ) & "Mensajería internacional · Colombia · diagnóstico comercial</div>"
+			        & "<h1>" & _nom & "</h1><div class='sub'>" & _sub & "</div></div>"
+			        & "<div class='strip'>" & _strip & "</div></div>"
+		displayFolder: 11 HTML
+		lineageTag: a9ba1d65-8a75-53c1-8bf7-05ce7bbcf70d
+
+	measure 'RES KPI HTML' =
+			VAR _v1 = [Var Ingresos Dia]
+			VAR _v2 = [Var Envios Dia]
+			VAR _v3 = [Var Ingreso por Envio]
+			VAR _v4 = [Var Kg por Envio]
+			VAR _v5 = [Var Rutas Activas]
+			VAR _ia = [Ingresos Act]
+			VAR _ea = [Envios Act]
+			VAR _rp = COALESCE( [Rutas Perdidas], 0 )
+			VAR _rn = COALESCE( [Rutas Nuevas], 0 )
+			VAR _bi = [Ingresos por Dia Base]
+			RETURN
+			    [CSS Base] & "<style>html,body{overflow:hidden}.kp{height:100vh;display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:stretch;overflow:hidden}.kpi{padding:2px 14px;display:flex;flex-direction:column;justify-content:center;min-width:0}.kpi + .kpi{border-left:1px solid rgba(14,20,32,.16)}.kl{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:#7A7A7A;font-weight:700;white-space:nowrap}.kv{font-size:24px;font-weight:700;color:#1C1C1C;line-height:1.1;margin-top:2px;white-space:nowrap}.dl{font-size:12px;font-weight:700;margin-top:1px;white-space:nowrap}.ks{font-size:10.5px;color:#7A7A7A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><div class='kp'>"
+			        & "<div class='kpi'><div class='kl'>Ingresos por día hábil</div><div class='kv'>" & "€ " & FORMAT( [Ingresos por Dia Act], "#,0", "es-CO" ) & "</div>" & IF( ISBLANK( _v1 ), "<span class='dl neu'>sin base</span>", "<span class='dl " & IF( _v1 >= 0, "pos", "neg" ) & "'>" & IF( _v1 >= 0, "▲ ", "▼ " ) & FORMAT( _v1 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</span>" ) & "<div class='ks'>" & "Total " & IF( ABS( _ia ) >= 1000000, "€ " & FORMAT( _ia / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _ia ) >= 10000, "€ " & FORMAT( _ia / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _ia, "#,0", "es-CO" ) ) ) & " · base € " & FORMAT( _bi, "#,0", "es-CO" ) & "/día" & "</div></div>"
+			        & "<div class='kpi'><div class='kl'>Envíos por día hábil</div><div class='kv'>" & FORMAT( [Envios por Dia Act], "#,0", "es-CO" ) & "</div>" & IF( ISBLANK( _v2 ), "<span class='dl neu'>sin base</span>", "<span class='dl " & IF( _v2 >= 0, "pos", "neg" ) & "'>" & IF( _v2 >= 0, "▲ ", "▼ " ) & FORMAT( _v2 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</span>" ) & "<div class='ks'>" & "Total " & FORMAT( _ea, "#,0", "es-CO" ) & " envíos" & "</div></div>"
+			        & "<div class='kpi'><div class='kl'>Ingreso por envío</div><div class='kv'>" & "€ " & FORMAT( [Ingreso por Envio Act], "#,0.0", "es-CO" ) & "</div>" & IF( ISBLANK( _v3 ), "<span class='dl neu'>sin base</span>", "<span class='dl " & IF( _v3 >= 0, "pos", "neg" ) & "'>" & IF( _v3 >= 0, "▲ ", "▼ " ) & FORMAT( _v3 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</span>" ) & "<div class='ks'>" & "Base " & "€ " & FORMAT( [Ingreso por Envio Base], "#,0.0", "es-CO" ) & "</div></div>"
+			        & "<div class='kpi'><div class='kl'>Kilos por envío</div><div class='kv'>" & FORMAT( [Kg por Envio Act], "#,0.0", "es-CO" ) & "</div>" & IF( ISBLANK( _v4 ), "<span class='dl neu'>sin base</span>", "<span class='dl " & IF( _v4 >= 0, "pos", "neg" ) & "'>" & IF( _v4 >= 0, "▲ ", "▼ " ) & FORMAT( _v4 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</span>" ) & "<div class='ks'>" & "Base " & FORMAT( [Kg por Envio Base], "#,0.0", "es-CO" ) & " kg" & "</div></div>"
+			        & "<div class='kpi'><div class='kl'>Rutas activas</div><div class='kv'>" & FORMAT( [Rutas Activas Act], "#,0", "es-CO" ) & "</div>" & IF( ISBLANK( _v5 ), "<span class='dl neu'>sin base</span>", "<span class='dl " & IF( _v5 >= 0, "pos", "neg" ) & "'>" & IF( _v5 >= 0, "▲ ", "▼ " ) & FORMAT( _v5 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</span>" ) & "<div class='ks'>" & FORMAT( _rp, "#,0", "es-CO" ) & " apagadas · " & FORMAT( _rn, "#,0", "es-CO" ) & " nuevas" & "</div></div>"
+			        & "</div>"
+		displayFolder: 11 HTML
+		lineageTag: 2cb36042-5042-5be3-8f5b-f04f0977b38c
+
+	measure 'RES Hallazgos HTML' =
+			VAR _vi = [Var Ingresos Dia]
+			VAR _ve = [Var Envios Dia]
+			VAR _d = [Ingresos Act] - [Ingresos Base]
+			VAR _pp = [Puente Precio]
+			VAR _t1 =
+			    IF( _vi - _ve > 0.05, "Crecemos por precio, no por volumen",
+			        IF( _ve - _vi > 0.05, "Crece más el volumen que el ingreso", "Ingreso y volumen avanzan juntos" ) )
+			VAR _c1 =
+			    "Por día hábil, ingresos " & FORMAT( _vi * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " y envíos " & FORMAT( _ve * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ". "
+			        & IF( _d > 0 && _pp > _d, "El precio aporta " & IF( ABS( _pp ) >= 1000000, "€ " & FORMAT( _pp / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _pp ) >= 10000, "€ " & FORMAT( _pp / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _pp, "#,0", "es-CO" ) ) ) & ", más que todo el crecimiento (" & IF( ABS( _d ) >= 1000000, "€ " & FORMAT( _d / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _d ) >= 10000, "€ " & FORMAT( _d / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _d, "#,0", "es-CO" ) ) ) & "): sin él, volumen y mezcla habrían restado " & IF( ABS( ABS( _d - _pp ) ) >= 1000000, "€ " & FORMAT( ABS( _d - _pp ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _d - _pp ) ) >= 10000, "€ " & FORMAT( ABS( _d - _pp ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _d - _pp ), "#,0", "es-CO" ) ) ) & ".",
+			            IF( _d > 0 && _pp > 0, "El precio explica " & IF( ABS( _pp ) >= 1000000, "€ " & FORMAT( _pp / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _pp ) >= 10000, "€ " & FORMAT( _pp / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _pp, "#,0", "es-CO" ) ) ) & " de los " & IF( ABS( _d ) >= 1000000, "€ " & FORMAT( _d / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _d ) >= 10000, "€ " & FORMAT( _d / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _d, "#,0", "es-CO" ) ) ) & " que crecieron los ingresos (" & FORMAT( DIVIDE( _pp, _d ) * 100, "0", "es-CO" ) & " %" & ").",
+			                "Variación de ingresos: " & IF( _d < 0, "−", "+" ) & IF( ABS( ABS( _d ) ) >= 1000000, "€ " & FORMAT( ABS( _d ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _d ) ) >= 10000, "€ " & FORMAT( ABS( _d ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _d ), "#,0", "es-CO" ) ) ) & "." ) )
+			VAR _tc = FILTER( ADDCOLUMNS( VALUES( Territorios[Canal Nombre] ), "@v", [Var Envios] ), NOT ISBLANK( [@v] ) )
+			VAR _tPeor = TOPN( 1, _tc, [@v], ASC )
+			VAR _nPeor = MINX( _tPeor, Territorios[Canal Nombre] )
+			VAR _vPeor = MINX( _tPeor, [@v] )
+			VAR _rpPeor = COALESCE( CALCULATE( [Rutas Perdidas], Territorios[Canal Nombre] = _nPeor ), 0 )
+			VAR _rnPeor = COALESCE( CALCULATE( [Rutas Nuevas], Territorios[Canal Nombre] = _nPeor ), 0 )
+			VAR _eePeor = CALCULATE( [Var Ingreso por Envio], Territorios[Canal Nombre] = _nPeor )
+			VAR _t2 = IF( _vPeor < 0, _nPeor & " pierde volumen", "Ningún canal pierde envíos" )
+			VAR _c2 =
+			    "Envíos " & FORMAT( _vPeor * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " mientras su ingreso por envío " & FORMAT( _eePeor * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ". Se apagaron " & FORMAT( _rpPeor, "#,0", "es-CO" )
+			        & " rutas y se encendieron " & FORMAT( _rnPeor, "#,0", "es-CO" ) & ". Son clientes pequeños y parecen sensibles al precio: si se van, el volumen no vuelve solo."
+			VAR _tot = [Ingresos Act]
+			VAR _imp = CALCULATE( [Ingresos Act], KEEPFILTERS( Productos[Flujo] = "Importación" ) )
+			VAR _tp = FILTER( ADDCOLUMNS( VALUES( Paises[Pais] ), "@r", [Ingresos Act] ), NOT ISBLANK( [@r] ) )
+			VAR _top4 = SUMX( TOPN( 4, _tp, [@r], DESC ), [@r] )
+			VAR _t1p = TOPN( 1, _tp, [@r], DESC )
+			VAR _mae = CALCULATE( [Ingresos Act], KEEPFILTERS( Territorios[Canal] = "MAE" ) )
+			VAR _c3 =
+			    "Importación genera el " & FORMAT( DIVIDE( _imp, _tot ) * 100, "0", "es-CO" ) & " %" & " del ingreso; 4 países, el " & FORMAT( DIVIDE( _top4, _tot ) * 100, "0", "es-CO" ) & " %"
+			        & " (" & MINX( _t1p, Paises[Pais] ) & " solo, el " & FORMAT( DIVIDE( MINX( _t1p, [@r] ), _tot ) * 100, "0", "es-CO" ) & " %" & "); cuentas clave, el "
+			        & FORMAT( DIVIDE( _mae, _tot ) * 100, "0", "es-CO" ) & " %" & "."
+			RETURN
+			    [CSS Base] & "<style>.hz{height:100vh;display:flex;flex-direction:column;padding:2px 2px 0 16px;border-left:1px solid #E6E6E6}.hz .ey{margin-bottom:6px}.h{display:flex;gap:12px;padding:12px 0;border-top:1px solid #EEEEEE}.hz .ey + .h{border-top:0;padding-top:6px}.n{flex:0 0 28px;height:28px;border-radius:50%;background:#D6E4EE;color:#1C1C1C;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}.h b{display:block;font-size:14.5px;line-height:1.25;color:#1C1C1C;margin-bottom:4px}.h p{margin:0;font-size:12.5px;line-height:1.45;color:#4A4A4A}.hf{margin-top:auto;padding:9px 0;font-size:11px;color:#7A7A7A;border-top:1px solid #EEEEEE}</style><div class='hz'><div class='ey'>Tres hallazgos</div>"
+			        & "<div class='h'><span class='n'>1</span><div><b>" & _t1 & "</b><p>" & _c1 & "</p></div></div>"
+			        & "<div class='h'><span class='n'>2</span><div><b>" & _t2 & "</b><p>" & _c2 & "</p></div></div>"
+			        & "<div class='h'><span class='n'>3</span><div><b>" & "El ingreso está concentrado" & "</b><p>" & _c3 & "</p></div></div>"
+			        & "<div class='hf'>" & [Etiqueta Act] & " vs " & [Etiqueta Base] & " · por día hábil de Colombia</div></div>"
+		displayFolder: 11 HTML
+		lineageTag: 20f26948-bfd4-5567-ac85-87a3a1570c3f
+
+	measure 'EVO Lectura HTML' =
+			VAR _completos = FILTER( VALUES( Calendario[Año] ), CALCULATE( COUNTROWS( Calendario ), Calendario[Tiene Datos] = TRUE() ) = 12 )
+			VAR _est =
+			    ADDCOLUMNS(
+			        VALUES( Calendario[Mes Num] ),
+			        "@ix",
+			            AVERAGEX(
+			                _completos,
+			                VAR _ey = Calendario[Año]
+			                VAR _em = Calendario[Mes Num]
+			                RETURN
+			                    DIVIDE(
+			                        CALCULATE( DIVIDE( [Ingresos], [Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Año] = _ey, Calendario[Mes Num] = _em ),
+			                        CALCULATE( DIVIDE( [Ingresos], [Dias Habiles] ), REMOVEFILTERS( Calendario ), Calendario[Año] = _ey )
+			                    )
+			            )
+			    )
+			VAR _tMin = TOPN( 1, _est, [@ix], ASC )
+			VAR _tMax = TOPN( 1, _est, [@ix], DESC )
+			VAR _mMin = MINX( _tMin, Calendario[Mes Num] )
+			VAR _vMin = MINX( _tMin, [@ix] )
+			VAR _mMax = MINX( _tMax, Calendario[Mes Num] )
+			VAR _vMax = MINX( _tMax, [@ix] )
+			VAR _nComp = COUNTROWS( _completos )
+			VAR _vi = [Var Ingresos Dia]
+			VAR _ve = [Var Envios Dia]
+			VAR _vie = [Var Ingreso por Envio]
+			VAR _vke = [Var Kg por Envio]
+			VAR _dMin = CALCULATE( MIN( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ) )
+			VAR _dMax = CALCULATE( MAX( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ) )
+			VAR _l1 =
+			    IF( _nComp > 0,
+			        "<p class='li'><b>Estacionalidad.</b> " & SWITCH( _mMin, 1, "enero", 2, "febrero", 3, "marzo", 4, "abril", 5, "mayo", 6, "junio", 7, "julio", 8, "agosto", 9, "septiembre", 10, "octubre", 11, "noviembre", 12, "diciembre", "" ) & " es el mes más flojo (" & FORMAT( ( _vMin - 1 ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %"
+			            & " frente al promedio) y " & SWITCH( _mMax, 1, "enero", 2, "febrero", 3, "marzo", 4, "abril", 5, "mayo", 6, "junio", 7, "julio", 8, "agosto", 9, "septiembre", 10, "octubre", 11, "noviembre", 12, "diciembre", "" ) & " el más fuerte (" & FORMAT( ( _vMax - 1 ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "). El último trimestre concentra el pico.</p>",
+			        "" )
+			VAR _l2 =
+			    "<p class='li'><b>Ritmo.</b> Por día hábil, ingresos " & FORMAT( _vi * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " y envíos " & FORMAT( _ve * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " (" & [Etiqueta Act] & ").</p>"
+			VAR _l3 =
+			    "<p class='li'><b>Rendimiento.</b> Ingreso por envío " & FORMAT( _vie * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "; kilos por envío " & FORMAT( _vke * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %"
+			        & IF( _vie > 0 && _vke < 0, ": se cobra más por cada envío aunque pesan menos.", "." ) & "</p>"
+			RETURN
+			    [CSS Base] & "<style>.lc{height:100vh;display:flex;flex-direction:column;background:#F3F7FA;border-left:4px solid #C62828;padding:11px 14px 10px}.lc .ey{margin-bottom:7px}.li{font-size:12.5px;line-height:1.45;color:#2A2A2A;margin:0 0 7px}.li b{color:#1C1C1C}.qh{margin-top:auto;padding-top:8px;border-top:1px solid rgba(0,0,0,.12);font-size:12.5px;line-height:1.4;color:#1C1C1C}.qh b{color:#C62828}</style><div class='lc'><div class='ey'>Lectura</div>" & _l1 & _l2 & _l3
+			        & "<div class='qh'><b>Qué hacer:</b> comparar siempre por día hábil (un mes tiene de " & _dMin & " a " & _dMax
+			        & " días) y preparar el pico de fin de año desde septiembre.</div></div>"
+		displayFolder: 11 HTML
+		lineageTag: 71a395bc-9fa8-5aba-bdf0-fd2ea0b174b6
+
+	measure 'MOT Lectura HTML' =
+			VAR _d = [Ingresos Act] - [Ingresos Base]
+			VAR _pp = [Puente Precio]
+			VAR _pv = [Puente Volumen]
+			VAR _pm = [Puente Mezcla]
+			VAR _tc = FILTER( ADDCOLUMNS( VALUES( Territorios[Canal Nombre] ), "@vi", [Var Ingresos], "@ve", [Var Envios] ), NOT ISBLANK( [@ve] ) )
+			VAR _tM = TOPN( 1, _tc, [@vi], DESC )
+			VAR _tP = TOPN( 1, _tc, [@ve], ASC )
+			VAR _l1 =
+			    "<p class='li'><b>Precio " & IF( _pp < 0, "−", "+" ) & IF( ABS( ABS( _pp ) ) >= 1000000, "€ " & FORMAT( ABS( _pp ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _pp ) ) >= 10000, "€ " & FORMAT( ABS( _pp ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _pp ), "#,0", "es-CO" ) ) ) & ".</b> Es el ingreso por envío dentro de cada producto y rango de peso: incluye tarifa, recargos y tipo de cambio.</p>"
+			VAR _l2 =
+			    "<p class='li'><b>Volumen " & IF( _pv < 0, "−", "+" ) & IF( ABS( ABS( _pv ) ) >= 1000000, "€ " & FORMAT( ABS( _pv ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _pv ) ) >= 10000, "€ " & FORMAT( ABS( _pv ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _pv ), "#,0", "es-CO" ) ) ) & " y mezcla " & IF( _pm < 0, "−", "+" ) & IF( ABS( ABS( _pm ) ) >= 1000000, "€ " & FORMAT( ABS( _pm ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _pm ) ) >= 10000, "€ " & FORMAT( ABS( _pm ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _pm ), "#,0", "es-CO" ) ) ) & ".</b> "
+			        & IF( _pm < 0, "La mezcla resta: pesan menos los envíos grandes, que son los que más facturan.", "La mezcla suma: se movieron más envíos de mayor valor." ) & "</p>"
+			VAR _l3 =
+			    "<p class='li'><b>Canales.</b> " & MINX( _tM, Territorios[Canal Nombre] ) & " lidera en ingresos (" & FORMAT( MINX( _tM, [@vi] ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "); "
+			        & MINX( _tP, Territorios[Canal Nombre] ) & " es el más débil en envíos (" & FORMAT( MINX( _tP, [@ve] ) * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ").</p>"
+			RETURN
+			    [CSS Base] & "<style>.lc{height:100vh;display:flex;flex-direction:column;background:#F3F7FA;border-left:4px solid #C62828;padding:11px 14px 10px}.lc .ey{margin-bottom:7px}.li{font-size:12.5px;line-height:1.45;color:#2A2A2A;margin:0 0 7px}.li b{color:#1C1C1C}.qh{margin-top:auto;padding-top:8px;border-top:1px solid rgba(0,0,0,.12);font-size:12.5px;line-height:1.4;color:#1C1C1C}.qh b{color:#C62828}</style><div class='lc'><div class='ey'>Lectura</div>" & _l1 & _l2 & _l3
+			        & "<div class='qh'><b>Qué hacer:</b> el precio ya hizo su parte; el próximo crecimiento tiene que venir de más envíos. Separar el efecto cambiario antes de fijar metas de tarifa.</div></div>"
+		displayFolder: 11 HTML
+		lineageTag: 6ce5b7c8-1739-57f5-a8fc-ee2e459a148b
+
+	measure 'RIE Alertas HTML' =
+			VAR _d = [Ingresos Act] - [Ingresos Base]
+			VAR _pPrecio = DIVIDE( [Puente Precio], _d )
+			VAR _n1 = IF( _d > 0 && _pPrecio > 0.7, "r", IF( _d > 0 && _pPrecio > 0.4, "am", "v" ) )
+			VAR _tot = [Ingresos Act]
+			VAR _tp = FILTER( ADDCOLUMNS( VALUES( Paises[Pais] ), "@r", [Ingresos Act] ), NOT ISBLANK( [@r] ) )
+			VAR _t1p = TOPN( 1, _tp, [@r], DESC )
+			VAR _s1 = DIVIDE( MINX( _t1p, [@r] ), _tot )
+			VAR _s4 = DIVIDE( SUMX( TOPN( 4, _tp, [@r], DESC ), [@r] ), _tot )
+			VAR _n2 = IF( _s1 > 0.3, "r", IF( _s1 > 0.2, "am", "v" ) )
+			VAR _tc = FILTER( ADDCOLUMNS( VALUES( Territorios[Canal Nombre] ), "@v", [Var Envios] ), NOT ISBLANK( [@v] ) )
+			VAR _tPeor = TOPN( 1, _tc, [@v], ASC )
+			VAR _nPeor = MINX( _tPeor, Territorios[Canal Nombre] )
+			VAR _vPeor = MINX( _tPeor, [@v] )
+			VAR _n3 = IF( _vPeor < -0.05, "r", IF( _vPeor < 0, "am", "v" ) )
+			VAR _rpPeor = COALESCE( CALCULATE( [Rutas Perdidas], Territorios[Canal Nombre] = _nPeor ), 0 )
+			VAR _vPesI = CALCULATE( [Var Ingresos], KEEPFILTERS( 'Rangos Peso'[Grupo Codigo] = "P" ) )
+			VAR _vPesE = CALCULATE( [Var Envios], KEEPFILTERS( 'Rangos Peso'[Grupo Codigo] = "P" ) )
+			VAR _pPes = DIVIDE( CALCULATE( [Ingresos Act], KEEPFILTERS( 'Rangos Peso'[Grupo Codigo] = "P" ) ), _tot )
+			VAR _n4 = IF( ABS( _vPesI ) > 0.2, "am", "v" )
+			VAR _vRut = [Var Rutas Activas]
+			VAR _rp = COALESCE( [Rutas Perdidas], 0 )
+			VAR _rn = COALESCE( [Rutas Nuevas], 0 )
+			VAR _n5 = IF( _vRut < -0.03, "r", IF( _vRut < 0.01, "am", "v" ) )
+			VAR _nc = [Notas Credito Act]
+			VAR _ncB = [Notas Credito Base]
+			VAR _vNc = IF( NOT ISBLANK( _ncB ) && _ncB <> 0, DIVIDE( ABS( _nc ) - ABS( _ncB ), ABS( _ncB ) ) )
+			VAR _n6 = IF( _vNc > 0.25, "am", "v" )
+			RETURN
+			    [CSS Base] & "<style>.al{height:100vh;display:flex;flex-direction:column}.al .ey{margin:2px 0 6px}.ag{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:0;min-height:0}.ac{padding:7px 12px 6px 4px;border-top:1px solid #EEEEEE;display:flex;gap:10px;min-width:0;overflow:hidden}.ac:nth-child(even){border-left:1px solid #EEEEEE;padding-left:12px}.dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:4px}.dot.r{background:#C62828}.dot.am{background:#F2A900}.dot.v{background:#1E7B3C}.ac .tx{min-width:0;flex:1}.ac .tt{display:flex;justify-content:space-between;gap:8px}.ac b{font-size:13px;color:#1C1C1C}.ac em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}.ac p{margin:2px 0 0;font-size:11.5px;line-height:1.35;color:#4A4A4A}</style><div class='al'><div class='ey'>Alertas para la dirección comercial</div><div class='ag'>"
+			        & "<div class='ac'><span class='dot " & _n1 & "'></span><div class='tx'><div class='tt'><b>Dependencia del precio</b><em>" & FORMAT( _pPrecio * 100, "0", "es-CO" ) & " %" & "</em></div><p>" & IF( _pPrecio > 1, "Es lo que el precio explica del crecimiento: sin él, volumen y mezcla habrían restado " & IF( ABS( ABS( _d - [Puente Precio] ) ) >= 1000000, "€ " & FORMAT( ABS( _d - [Puente Precio] ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _d - [Puente Precio] ) ) >= 10000, "€ " & FORMAT( ABS( _d - [Puente Precio] ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _d - [Puente Precio] ), "#,0", "es-CO" ) ) ) & ".", "Es lo que el precio explica del crecimiento. Si la tarifa se frena, el ingreso se frena con ella." ) & "</p></div></div>"
+			        & "<div class='ac'><span class='dot " & _n2 & "'></span><div class='tx'><div class='tt'><b>Concentración por país</b><em>" & FORMAT( _s1 * 100, "0", "es-CO" ) & " %" & "</em></div><p>" & MINX( _t1p, Paises[Pais] ) & " pesa eso solo; los 4 primeros, el " & FORMAT( _s4 * 100, "0", "es-CO" ) & " %" & ". Riesgo arancelario y de demanda." & "</p></div></div>"
+			        & "<div class='ac'><span class='dot " & _n3 & "'></span><div class='tx'><div class='tt'><b>Erosión de la base</b><em>" & FORMAT( _vPeor * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</em></div><p>" & "Envíos de " & _nPeor & "; " & FORMAT( _rpPeor, "#,0", "es-CO" ) & " rutas apagadas en ese canal." & "</p></div></div>"
+			        & "<div class='ac'><span class='dot " & _n4 & "'></span><div class='tx'><div class='tt'><b>Envíos pesados (>300 kg)</b><em>" & FORMAT( _vPesI * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</em></div><p>" & "Ingresos del rango pesado (envíos " & FORMAT( _vPesE * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "; " & FORMAT( _pPes * 100, "0", "es-CO" ) & " %" & " del ingreso). Pocos envíos mueven el total." & "</p></div></div>"
+			        & "<div class='ac'><span class='dot " & _n5 & "'></span><div class='tx'><div class='tt'><b>Rutas activas</b><em>" & FORMAT( _vRut * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</em></div><p>" & FORMAT( _rp, "#,0", "es-CO" ) & " rutas se apagaron y " & FORMAT( _rn, "#,0", "es-CO" ) & " se encendieron: la base no crece." & "</p></div></div>"
+			        & "<div class='ac'><span class='dot " & _n6 & "'></span><div class='tx'><div class='tt'><b>Notas crédito y ajustes</b><em>" & IF( ABS( ABS( _nc ) ) >= 1000000, "€ " & FORMAT( ABS( _nc ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _nc ) ) >= 10000, "€ " & FORMAT( ABS( _nc ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _nc ), "#,0", "es-CO" ) ) ) & "</em></div><p>" & "Valores negativos del periodo (" & FORMAT( _vNc * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " frente a la base). Vigilar reprocesos y reclamos." & "</p></div></div>"
+			        & "</div></div>"
+		displayFolder: 11 HTML
+		lineageTag: 8b989ea6-399d-5963-a2f7-b7bbdb3b350b
+
+	measure 'PLA Metas HTML' =
+			VAR _bi = [Ingresos Proyectados 6M]
+			VAR _be = [Envios Proyectados 6M]
+			VAR _mi = [Meta Ingresos 6M]
+			VAR _me = [Meta Envios 6M]
+			VAR _pi = [Meta Pct Ingresos]
+			VAR _pe = [Meta Pct Envios]
+			VAR _teleVE = CALCULATE( [Var Envios], Territorios[Canal] = "TELE" )
+			VAR _teleIE = CALCULATE( [Var Ingreso por Envio], Territorios[Canal] = "TELE" )
+			VAR _teleRP = COALESCE( CALCULATE( [Rutas Perdidas], Territorios[Canal] = "TELE" ), 0 )
+			VAR _teleEB = CALCULATE( [Envios por Dia Base], Territorios[Canal] = "TELE" )
+			VAR _teleEA = CALCULATE( [Envios por Dia Act], Territorios[Canal] = "TELE" )
+			VAR _ndVE = CALCULATE( [Var Envios], Productos[Producto] = "Nondoc" )
+			VAR _ndVI = CALCULATE( [Var Ingresos], Productos[Producto] = "Nondoc" )
+			VAR _ndSub = ADDCOLUMNS( VALUES( Paises[Subregion] ), "@v", CALCULATE( [Var Envios], Productos[Producto] = "Nondoc" ) )
+			VAR _ndNeg = COUNTROWS( FILTER( _ndSub, [@v] < 0 ) )
+			VAR _ndTot = COUNTROWS( FILTER( _ndSub, NOT ISBLANK( [@v] ) ) )
+			VAR _impP = DIVIDE( CALCULATE( [Ingresos Act], Productos[Flujo] = "Importación" ), CALCULATE( [Ingresos Act], REMOVEFILTERS( Productos ) ) )
+			VAR _maeIE = CALCULATE( [Var Ingreso por Envio], Territorios[Canal] = "MAE" )
+			VAR _pesI = CALCULATE( [Var Ingresos], 'Rangos Peso'[Grupo Codigo] = "P" )
+			RETURN
+			    [CSS Base] & "<style>.pl{height:100vh;display:flex;flex-direction:column;gap:9px;padding-left:4px}.mg{display:grid;grid-template-columns:1fr 1fr;gap:0}.mt{padding:9px 14px;background:#F3F7FA}.mt + .mt{border-left:1px solid rgba(0,0,0,.12)}.mt .k{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#3E5568;font-weight:700}.mt .b{font-size:11.5px;color:#4A4A4A;margin-top:5px}.mt .v{font-size:23px;font-weight:700;color:#1C1C1C;line-height:1.1;margin-top:1px;white-space:nowrap}.mt .m{font-size:12px;color:#1C1C1C;margin-top:5px}.mt .m b{color:#C62828}.fr{border-top:1px solid #E6E6E6;padding-top:7px}.fr h4{margin:0 0 4px;font-size:13.5px;color:#1C1C1C;display:flex;gap:8px;align-items:center}.fr h4 i{font-style:normal;background:#1C1C1C;color:#D6E4EE;font-size:10.5px;padding:1px 7px;border-radius:2px;letter-spacing:.5px}.fr ul{margin:0;padding-left:16px}.fr li{font-size:12px;line-height:1.4;color:#2A2A2A;margin-bottom:3px}.fr li span{color:#7A7A7A}.nt{margin-top:auto;font-size:10.5px;color:#7A7A7A}</style><div class='pl'><div class='ey'>Metas " & [Etiqueta Proyeccion] & "</div>"
+			        & "<div class='mg'>"
+			        & "<div class='mt'><div class='k'>Ingresos</div><div class='b'>Línea base " & IF( ABS( _bi ) >= 1000000, "€ " & FORMAT( _bi / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _bi ) >= 10000, "€ " & FORMAT( _bi / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _bi, "#,0", "es-CO" ) ) ) & " (" & FORMAT( [Var Proyeccion Ingresos] * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ")</div>"
+			        & "<div class='v'>" & IF( ABS( _mi ) >= 1000000, "€ " & FORMAT( _mi / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( _mi ) >= 10000, "€ " & FORMAT( _mi / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( _mi, "#,0", "es-CO" ) ) ) & "</div><div class='m'>Meta: <b>" & FORMAT( _pi * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</b> sobre la línea base</div></div>"
+			        & "<div class='mt'><div class='k'>Envíos</div><div class='b'>Línea base " & FORMAT( _be, "#,0", "es-CO" ) & " (" & FORMAT( [Var Proyeccion Envios] * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & ")</div>"
+			        & "<div class='v'>" & FORMAT( _me, "#,0", "es-CO" ) & "</div><div class='m'>Meta: <b>" & FORMAT( _pe * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</b> sobre la línea base</div></div>"
+			        & "</div>"
+			        & "<div class='fr'><h4><i>VOLUMEN</i>Más envíos</h4><ul>"
+			        & "<li><b>Televentas: frenar la fuga de PyMEs.</b> Envíos " & FORMAT( _teleVE * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " con un ingreso por envío " & FORMAT( _teleIE * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %"
+			            & ": revisar la tarifa por tramo de peso y llamar las " & FORMAT( _teleRP, "#,0", "es-CO" ) & " rutas apagadas para volver a "
+			            & FORMAT( _teleEB, "#,0.0", "es-CO" ) & " envíos/día (hoy " & FORMAT( _teleEA, "#,0.0", "es-CO" ) & "). <span>KPI: envíos/día y rutas reactivadas.</span></li>"
+			        & "<li><b>Exportación de paquetes: recuperar volumen.</b> Envíos " & FORMAT( _ndVE * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & " (ingresos " & FORMAT( _ndVI * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "); caen en "
+			            & _ndNeg & " de " & _ndTot & " subregiones. Campaña a exportadores PyME, paquetes hasta 30 kg. <span>KPI: envíos/día de paquetes.</span></li>"
+			        & "</ul></div>"
+			        & "<div class='fr'><h4><i>INGRESOS</i>Proteger lo ganado</h4><ul>"
+			        & "<li><b>Cuentas clave e importación</b> (" & FORMAT( _impP * 100, "0", "es-CO" ) & " %" & " del ingreso): planes por cuenta antes de renovar tarifas (ingreso por envío MAE "
+			            & FORMAT( _maeIE * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "). <span>KPI: retención de ingreso por cuenta.</span></li>"
+			        & "<li><b>Pipeline de pesados.</b> Cotizar más de 300 kg con seguimiento semanal: hoy dependen de pocos envíos (ingresos "
+			            & FORMAT( _pesI * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "). <span>KPI: cotizaciones y cierre.</span></li>"
+			        & "</ul></div>"
+			        & "<div class='fr'><h4><i>CONTROL</i>Alertas cada mes</h4><ul>"
+			        & "<li>Tablero mensual con los seis semáforos de riesgos, por día hábil y frente al mismo mes del año anterior. <span>KPI: semáforos en verde.</span></li>"
+			        & "</ul></div>"
+			        & "<div class='nt'>Línea base: mismo mes del año anterior por día hábil × crecimiento del acumulado del año × días hábiles. Metas en la tabla Supuestos Plan.</div>"
+			        & "</div>"
+		displayFolder: 11 HTML
+		lineageTag: 946c6e92-b271-572b-812c-7e807b10cee9
+
+	measure 'POR Portada HTML' =
+			VAR _vi3 = CALCULATE( [Var Ingresos], Periodos[Orden] = 3 )
+			VAR _ve3 = CALCULATE( [Var Envios], Periodos[Orden] = 3 )
+			VAR _e3 = CALCULATE( [Etiqueta Act], Periodos[Orden] = 3 )
+			VAR _vi1 = CALCULATE( [Var Ingresos], Periodos[Orden] = 1 )
+			VAR _ve1 = CALCULATE( [Var Envios], Periodos[Orden] = 1 )
+			VAR _e1 = CALCULATE( [Etiqueta Act], Periodos[Orden] = 1 )
+			RETURN
+			    [CSS Base] & "<style>.por{height:100vh;background:#D6E4EE;position:relative;overflow:hidden;padding:54px 64px}.por .k{font-size:13px;letter-spacing:2.4px;text-transform:uppercase;color:#3E5568;font-weight:700}.por h1{font-size:50px;line-height:1.04;margin:16px 0 0;color:#1C1C1C;font-weight:800;max-width:800px;letter-spacing:-.5px}.por .bar{width:120px;height:7px;background:#C62828;margin:22px 0 18px}.por .s{font-size:19px;color:#1F3344;max-width:760px;line-height:1.4}.por .fr{margin-top:26px;display:flex;gap:0;max-width:780px}.por .fr div{padding:0 22px;border-left:1px solid rgba(0,0,0,.2)}.por .fr div:first-child{padding-left:0;border-left:0}.por .fr span{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#3E5568;font-weight:700}.por .fr b{display:block;font-size:22px;color:#1C1C1C;margin-top:3px}.por .fr b em{font-style:normal;font-size:14px;font-weight:600;color:#1F3344}.por .meta{position:absolute;left:64px;bottom:54px;display:flex;gap:44px}.por .meta span{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#3E5568;font-weight:700}.por .meta b{display:block;font-size:15px;color:#1C1C1C;margin-top:3px;font-weight:600}.por .go{position:absolute;right:64px;bottom:54px;width:180px;height:48px;background:#1C1C1C;color:#D6E4EE;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:2px}.por .st{position:absolute;right:0;top:0;bottom:0;width:250px;display:flex;flex-direction:column;justify-content:center;gap:14px}.por .st i{display:block;height:18px;background:#C62828}</style><div class='por'>"
+			        & "<div class='st'><i style='width:100%'></i><i style='width:100%'></i><i style='width:100%'></i></div>"
+			        & "<div class='k'>Mensajería internacional · Colombia · análisis comercial</div>"
+			        & "<h1>Diagnóstico comercial y plan a seis meses</h1><div class='bar'></div>"
+			        & "<div class='s'>Los ingresos crecen; los envíos no. Qué hay detrás, qué riesgos trae y cómo volver a crecer en volumen sin ceder precio.</div>"
+			        & "<div class='fr'>"
+			        & "<div><span>Ingresos " & _e3 & "</span><b>" & FORMAT( _vi3 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</b></div>"
+			        & "<div><span>Envíos " & _e3 & "</span><b>" & FORMAT( _ve3 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</b></div>"
+			        & "<div><span>Ingresos " & _e1 & "</span><b>" & FORMAT( _vi1 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</b></div>"
+			        & "<div><span>Envíos " & _e1 & "</span><b>" & FORMAT( _ve1 * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</b></div>"
+			        & "</div>"
+			        & "<div class='meta'><div><span>Datos</span><b>" & [Etiqueta Datos] & "</b></div><div><span>Moneda</span><b>EUR (archivo escalado)</b></div>"
+			        & "<div><span>Presenta</span><b>" & [Presentador] & "</b></div></div>"
+			        & "<div class='go'>Comenzar <span>→</span></div>"
+			        & "</div>"
+		displayFolder: 11 HTML
+		lineageTag: 24cab978-57f5-5e28-ab6b-1f81600a0281
+
+	measure 'CIE Cierre HTML' =
+			VAR _teleVE = CALCULATE( [Var Envios], Territorios[Canal] = "TELE" )
+			VAR _teleIE = CALCULATE( [Var Ingreso por Envio], Territorios[Canal] = "TELE" )
+			VAR _ndVE = CALCULATE( [Var Envios], Productos[Producto] = "Nondoc" )
+			VAR _vie = [Var Ingreso por Envio]
+			VAR _impP = DIVIDE( CALCULATE( [Ingresos Act], Productos[Flujo] = "Importación" ), CALCULATE( [Ingresos Act], REMOVEFILTERS( Productos ) ) )
+			VAR _tot = [Ingresos Act]
+			VAR _tp = FILTER( ADDCOLUMNS( VALUES( Paises[Pais] ), "@r", [Ingresos Act] ), NOT ISBLANK( [@r] ) )
+			VAR _s4 = DIVIDE( SUMX( TOPN( 4, _tp, [@r], DESC ), [@r] ), _tot )
+			VAR _mae = DIVIDE( CALCULATE( [Ingresos Act], KEEPFILTERS( Territorios[Canal] = "MAE" ) ), _tot )
+			VAR _rp = COALESCE( [Rutas Perdidas], 0 )
+			VAR _rn = COALESCE( [Rutas Nuevas], 0 )
+			VAR _dMin = CALCULATE( MIN( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ) )
+			VAR _dMax = CALCULATE( MAX( Calendario[Dias Habiles] ), REMOVEFILTERS( Calendario ) )
+			RETURN
+			    [CSS Base] & "<style>.ci{height:100vh;display:flex;flex-direction:column;gap:16px}.ci .ey{font-size:12px}.dc{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.d{padding:14px 18px 16px;border-top:5px solid #C62828;background:#F7F7F7}.d + .d{border-left:1px solid #E2E2E2}.d .nn{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#C62828;font-weight:700}.d b{display:block;font-size:20px;line-height:1.2;color:#1C1C1C;margin:5px 0 8px}.d p{margin:0;font-size:14px;line-height:1.45;color:#3A3A3A}.d p em{font-style:normal;font-weight:700;color:#1C1C1C}.pr{display:grid;grid-template-columns:1.25fr 1fr;gap:0}.pr > div{padding:2px 20px 0 0}.pr > div + div{padding:2px 0 0 20px;border-left:1px solid #E6E6E6}.pr ol,.pr ul{margin:6px 0 0;padding-left:20px}.pr li{font-size:14px;line-height:1.45;color:#2A2A2A;margin-bottom:7px}.pr li b{color:#1C1C1C}.gr{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #E6E6E6;padding-top:9px}.gr span{font-size:12px;color:#7A7A7A}.gr b{font-size:22px;color:#1C1C1C}.gr b i{font-style:normal;color:#C62828}</style><div class='ci'>"
+			        & "<div class='ey'>Tres decisiones para los próximos seis meses</div>"
+			        & "<div class='dc'>"
+			        & "<div class='d'><div class='nn'>1 · Volumen</div><b>Recuperar a la PyME</b><p>En Televentas los envíos van <em>"
+			            & FORMAT( _teleVE * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</em> con un ingreso por envío <em>" & FORMAT( _teleIE * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</em>; la exportación de paquetes, <em>" & FORMAT( _ndVE * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %"
+			            & "</em>. Revisar tarifa por tramo y reactivar rutas.</p></div>"
+			        & "<div class='d'><div class='nn'>2 · Precio</div><b>Proteger lo ganado sin subir más</b><p>El ingreso por envío ya subió <em>"
+			            & FORMAT( _vie * 100, "+0.0;−0.0;0.0", "es-CO" ) & " %" & "</em>. Cuidar la importación (<em>" & FORMAT( _impP * 100, "0", "es-CO" ) & " %" & "</em> del ingreso) con planes por cuenta.</p></div>"
+			        & "<div class='d'><div class='nn'>3 · Riesgo</div><b>Diversificar y medir cada mes</b><p>4 países pesan el <em>" & FORMAT( _s4 * 100, "0", "es-CO" ) & " %"
+			            & "</em> y las cuentas clave el <em>" & FORMAT( _mae * 100, "0", "es-CO" ) & " %" & "</em>. Seguir cada mes los seis semáforos de riesgo.</p></div>"
+			        & "</div>"
+			        & "<div class='pr'><div><div class='ey'>Premisas que guían al departamento</div><ol>"
+			        & "<li><b>Crecer en envíos sin ceder precio.</b> El precio ya hizo su parte; el siguiente punto de crecimiento es volumen.</li>"
+			        & "<li><b>Medir por día hábil y contra el mismo periodo.</b> Un mes tiene de " & _dMin & " a " & _dMax & " días hábiles: sin normalizar, se confunde calendario con desempeño.</li>"
+			        & "<li><b>Retener antes que adquirir.</b> En el periodo se apagaron " & FORMAT( _rp, "#,0", "es-CO" ) & " rutas y se encendieron " & FORMAT( _rn, "#,0", "es-CO" ) & ": la base no crece.</li>"
+			        & "<li><b>Ningún país, canal o rango de peso debe sostener solo el crecimiento.</b></li>"
+			        & "</ol></div>"
+			        & "<div><div class='ey'>Lo que pediría para afinar</div><ul>"
+			        & "<li><b>Datos por cliente</b>, para medir retención real y no por rutas.</li>"
+			        & "<li><b>Margen y costo por envío</b>, para saber qué crecimiento conviene.</li>"
+			        & "<li><b>Tipo de cambio aplicado</b>, para separar tarifa de efecto cambiario.</li>"
+			        & "<li><b>Metas y capacidad por canal</b>, para asignar las iniciativas.</li>"
+			        & "</ul></div></div>"
+			        & "<div class='gr'><span>" & [Etiqueta Act] & " vs " & [Etiqueta Base] & " · " & [Presentador] & "</span><b>Gracias<i>.</i></b></div>"
+			        & "</div>"
+		displayFolder: 11 HTML
+		lineageTag: 8cd43e6d-eb30-5aae-a346-d7d83aed11e9
+
+	measure 'NOT Notas HTML' =
+			VAR _nNeg = CALCULATE( COUNTROWS( Ventas ), REMOVEFILTERS( Calendario ), Ventas[Ingresos] < 0 )
+			VAR _sNeg = CALCULATE( [Notas Credito], REMOVEFILTERS( Calendario ) )
+			VAR _nRut = CALCULATE( DISTINCTCOUNT( Ventas[Clave Ruta] ), REMOVEFILTERS( Calendario ) )
+			VAR _nPai = CALCULATE( DISTINCTCOUNT( Ventas[Pais Socio] ), REMOVEFILTERS( Calendario ) )
+			VAR _impCO = DIVIDE(
+			    CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ), Productos[Producto] = "Imp", LEFT( Ventas[Ruta], 3 ) = "CO-" ),
+			    CALCULATE( [Ingresos], REMOVEFILTERS( Calendario ) ) )
+			RETURN
+			    [CSS Base] & "<style>.nt{height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:0}.nt > div{padding:2px 20px 0 0}.nt > div + div{padding:2px 0 0 20px;border-left:1px solid #E6E6E6}.nt dl{margin:6px 0 0}.nt dt{font-size:13px;font-weight:700;color:#1C1C1C;margin-top:9px}.nt dd{margin:2px 0 0;font-size:12.3px;line-height:1.45;color:#3A3A3A}.nt code{font-family:Consolas,monospace;font-size:11.5px;background:#F3F3F3;padding:0 4px}</style><div class='nt'><div><div class='ey'>Datos</div><dl>"
+			        & "<dt>Fuente y grano</dt><dd>Archivo <code>ventas_mensajeria.xlsx</code>: hojas Revenue, Kilos y Shipments con la misma clave "
+			            & "(territorio × ruta × producto × rango de peso) y un valor por mes, " & [Etiqueta Datos] & ". Se despivotan y se unen en una tabla de hechos.</dd>"
+			        & "<dt>Valores escalados</dt><dd>Todos los envíos son múltiplos de 0,42 y los kilos también: el archivo viene multiplicado por un factor. "
+			            & "Se analizan variaciones, mezclas y ratios; los valores absolutos no son los reales.</dd>"
+			        & "<dt>Moneda y días hábiles</dt><dd>Ingresos en EUR. Días hábiles de Colombia (lunes a viernes menos festivos, con traslado a lunes): "
+			            & "coinciden mes a mes con la tabla de la hoja LEER!.</dd>"
+			        & "<dt>Valores negativos</dt><dd>" & FORMAT( _nNeg, "#,0", "es-CO" ) & " celdas de ingreso negativas (" & IF( ABS( ABS( _sNeg ) ) >= 1000000, "€ " & FORMAT( ABS( _sNeg ) / 1000000, "#,0.00", "es-CO" ) & " M", IF( ABS( ABS( _sNeg ) ) >= 10000, "€ " & FORMAT( ABS( _sNeg ) / 1000, "#,0", "es-CO" ) & " mil", "€ " & FORMAT( ABS( _sNeg ), "#,0", "es-CO" ) ) ) & "): notas crédito y reversos. Se dejan en el neto.</dd>"
+			        & "<dt>2025 incompleto</dt><dd>Hay datos hasta " & SWITCH( MOD( [_Indice Corte], 12 ) + 1, 1, "ene", 2, "feb", 3, "mar", 4, "abr", 5, "may", 6, "jun", 7, "jul", 8, "ago", 9, "sep", 10, "oct", 11, "nov", 12, "dic", "" ) & " de " & INT( [_Indice Corte] / 12 )
+			            & ". Por eso las comparaciones son por tramos equivalentes del año anterior.</dd>"
+			        & "</dl></div>"
+			        & "<div><div class='ey'>Método</div><dl>"
+			        & "<dt>Producto y canal</dt><dd>Imp = importación; Nondoc y Doc = exportación de paquetes y de documentos ("
+			            & FORMAT( _impCO * 100, "0.0", "es-CO" ) & " %" & " del ingreso es Imp con ruta saliendo de Colombia). El canal sale del prefijo del territorio: "
+			            & "MAE (cuentas clave), FIELD (campo) y TELE (televentas); es un supuesto.</dd>"
+			        & "<dt>Rutas</dt><dd>Ruta = territorio + país socio + producto (" & FORMAT( _nRut, "#,0", "es-CO" ) & " rutas, " & _nPai & " países). Activa si tuvo envíos en el periodo; "
+			            & "es la aproximación a la base de clientes, que el archivo no trae.</dd>"
+			        & "<dt>Puente precio-volumen-mezcla</dt><dd>Volumen = Δ envíos × ingreso por envío de la base. Mezcla = cambio de peso de los 18 segmentos "
+			            & "(producto × rango de peso) a precios de la base. Precio = el resto: ingreso por envío dentro de cada segmento.</dd>"
+			        & "<dt>Línea base de 6 meses</dt><dd>Para cada mes: ingreso (o envíos) por día hábil del mismo mes del año anterior × crecimiento por día del acumulado del año × días hábiles del mes.</dd>"
+			        & "<dt>Índices</dt><dd>Media móvil de 3 meses por día hábil; promedio del primer año = 100.</dd>"
+			        & "</dl></div></div>"
+		displayFolder: 11 HTML
+		lineageTag: 21810c71-d704-5dfd-8610-d4b265b45926
+
+	column Columna
+		isHidden
+		lineageTag: f9fbf305-48fe-558b-a891-1dce683719d7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Columna]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = calculated
+		mode: import
+		source = ```
+				ROW( "Columna", BLANK() )
+				
+				```
+
